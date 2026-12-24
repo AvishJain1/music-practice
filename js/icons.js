@@ -1,0 +1,20 @@
+// Line icons, drawn on a 24px grid. ui.js adds the <svg> wrapper.
+export const ICONS = {
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+  note: '<path d="M6 3.5h8l4.5 4.5v12.5H6zM14 3.5V8h4.5M9 12.5h6M9 16h4"/>',
+  chart: '<path d="M5 20v-8M12 20V5M19 20v-6"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+  pause: '<path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="4" stroke-linecap="butt"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" fill="currentColor"/>',
+  metronome: '<path d="M9 3.5h6l3.5 17h-13zM7 15h10M12 15l6-9"/>',
+  fork: '<path d="M8 3v6a4 4 0 008 0V3M12 13v8"/>',
+  sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/>',
+  book: '<path d="M12 6c-2-1.5-5-2-8-1.5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6zM12 6v13.5"/>',
+  square: '<rect x="4.5" y="5.5" width="15" height="13" rx="1.5"/>',
+  line: '<path d="M5 19L19 5"/>',
+  text: '<path d="M5 7V5h14v2M12 5v14M9.5 19h5"/>',
+};
