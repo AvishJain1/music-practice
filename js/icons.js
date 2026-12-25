@@ -35,7 +35,9 @@ export const ICONS = {
   line: '<path d="M5 19L19 5"/>',
   text: '<path d="M5 7V5h14v2M12 5v14M9.5 19h5"/>',
   back: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>',
+  grid: '<path d="M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01" stroke-width="2.8"/>',
   keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>',
+  flag: '<path d="M6 21V4h12l-2.5 4L18 12H6"/>',
   group: '<path d="M8 8h5v5H8zM12 12h5v5h-5z"/><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>',
   drum: '<path d="M4 9c0-2 3.6-3.5 8-3.5S20 7 20 9s-3.6 3.5-8 3.5S4 11 4 9zM4 9v7c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5V9M8 12v7M16 12v7"/>',
 };

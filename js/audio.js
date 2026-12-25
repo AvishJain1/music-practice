@@ -34,13 +34,14 @@ function sound(m, level, time) {
 
 let noise;
 /** One drum, made from tones and noise. */
+const TOMS = { high: 175, mid: 135, low: 92 };
 export function drum(name, level, time = 0) {
   const ac = audio(); const t = Math.max(time, ac.currentTime);
   if (!noise) { noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const env = (v, len) => { const g = ac.createGain(); g.gain.setValueAtTime(v * level, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); g.connect(ac.destination); return g; };
   const tone = (from, to, v, len, type = 'sine') => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len * 0.5); o.connect(env(v, len)); o.start(t); o.stop(t + len); };
   const hiss = (type, f, v, len) => { const n = ac.createBufferSource(); n.buffer = noise; const q = ac.createBiquadFilter(); q.type = type; q.frequency.value = f; n.connect(q).connect(env(v, len)); n.start(t, Math.random() * 0.5, len); };
-  if (name === 'kick') { tone(150, 46, 0.95, 0.26); tone(900, 200, 0.12, 0.02, 'triangle'); } else if (name === 'snare') { tone(230, 160, 0.35, 0.12, 'triangle'); hiss('highpass', 1600, 0.45, 0.16); } else if (name === 'hat') hiss('highpass', 7500, 0.28, 0.05); else if (name === 'open') hiss('highpass', 7000, 0.24, 0.28); else { hiss('highpass', 6000, 0.14, 0.4); tone(5200, 5100, 0.05, 0.3, 'square'); }
+  if (name === 'kick') { tone(150, 46, 0.95, 0.26); tone(900, 200, 0.12, 0.02, 'triangle'); } else if (name === 'snare') { tone(230, 160, 0.35, 0.12, 'triangle'); hiss('highpass', 1600, 0.45, 0.16); } else if (name === 'hat') hiss('highpass', 7500, 0.28, 0.05); else if (name === 'closed') hiss('highpass', 7500, 0.28, 0.05); else if (name === 'open') hiss('highpass', 7000, 0.24, 0.28); else if (TOMS[name]) { const f = TOMS[name]; tone(f * 1.5, f, 0.75, 0.3); tone(f * 4, f * 2, 0.1, 0.03, 'triangle'); } else if (name === 'crash') { hiss('highpass', 4500, 0.3, 0.9); hiss('bandpass', 7800, 0.2, 0.5); } else if (name === 'ride') { hiss('highpass', 8000, 0.1, 0.3); tone(3950, 3920, 0.05, 0.32, 'square'); tone(5350, 5330, 0.04, 0.24, 'square'); } else { hiss('highpass', 6000, 0.14, 0.4); tone(5200, 5100, 0.05, 0.3, 'square'); }
 }
 
 /** Sounds are queued a fraction ahead on the audio clock, so a busy page can't make them late. */

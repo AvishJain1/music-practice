@@ -12,7 +12,7 @@ export const notesOf = (kit, pad) => { const own = Object.keys(kit.map).filter((
 /** One note for one pad. If the note was another pad's, it moves. */
 export function teach(kit, pad, note) { const map = Object.fromEntries(Object.entries(kit.map).filter(([n, p]) => p !== pad && +n !== note)); map[note] = pad; return { ...kit, map }; }
 export const forget = (kit, pad) => ({ ...kit, map: Object.fromEntries(Object.entries(kit.map).filter(([, p]) => p !== pad)) });
-/** The lane a pad plays, and how the hi-hat was. Toms share the snare's lane and cymbals the hi-hat's. */
+/** The family a pad belongs to, and how the hi-hat was. Every pad is told apart; the family is for keyboards, which only have three keys. */
 export const LANE = { kick: ['kick'], snare: ['snare'], closed: ['hat', 'closed'], open: ['hat', 'open'], pedal: ['hat', 'pedal'], high: ['snare'], mid: ['snare'], low: ['snare'], crash: ['hat', 'other'], ride: ['hat', 'other'] };
 /** Of the instruments plugged in, the one that looks most like a drum kit. */
 export const likely = (list) => list.find((d) => /nitro/i.test(d.name)) || list.find((d) => /alesis|drum|kit|roland td|\btd-|dtx|simmons|surge|strata|command/i.test(d.name)) || (list.length === 1 ? list[0] : null);

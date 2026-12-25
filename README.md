@@ -47,7 +47,8 @@ Most practice apps log your time and leave the listening to you. Ostinato follow
 - A delay setting for Bluetooth, speakers and microphones, with a tap test that finds it. If a whole run is late by the same amount, Ostinato says so and marks it again without the delay
 - The tempo steps up when you're accurate and back down when you aren't
 - Timing and steadiness for each hand, and progress over time for each rudiment
-- 22 drum kit exercises by grade, and twelve grooves to play along with
+- 22 drum kit exercises by grade, in real drum notation: five lines, with every drum and cymbal in its own place, fills round the toms, crashes and ride patterns. A simpler grid is one press away
+- Twelve grooves to play along with
 
 **Your own songs**
 - Drop in an MP3 or WAV, and Ostinato finds the drums, the tempo and the bars. A few seconds later it's a chart of falling notes for snare, kick and cymbals
@@ -62,6 +63,7 @@ Most practice apps log your time and leave the listening to you. Ostinato follow
 - Fast beats and several pads at once are all counted. Each drum is timed on its own, so a late kick is late, not missed, however busy the hi-hat is
 - If the kit reaches the browser steadily late, Ostinato works out by how much within a dozen or so hits, takes it out and marks those hits again
 - One blow can set off a pad twice. A likely echo is never marked as a mistake, but still counts if the music has a note there. You can turn that off
+- The high, mid and floor toms, crash, ride, and open and closed hi-hat are all told apart. Hit the wrong one in an exercise and Ostinato says which it should have been
 - Every pad shows how many hits have arrived, so you can tell whether the kit or the app is losing one
 - Teach it any other kit: press a pad's name, hit the pad, and it's remembered
 - Open, closed and pedal hi-hat have a note each. Exercises that mark an open hi-hat tell them apart, and the pedal by itself is never a mistake
@@ -83,6 +85,7 @@ New here? A guided tour starts the first time you open it, and lives in Settings
 <img src="docs/screenshots/player.png" width="420" alt="A run through Hänschen klein, with each note coloured, a timing chart and the worst bars">
 <img src="docs/screenshots/library.png" width="420" alt="The library at Grade 5">
 <img src="docs/screenshots/song.png" width="420" alt="The results, drum by drum">
+<img src="docs/screenshots/notation.png" width="420" alt="A drum kit exercise in drum notation, with fills round the toms">
 <img src="docs/screenshots/kit.png" width="420" alt="An electronic kit, with its pads and the last note it sent">
 <img src="docs/screenshots/drums.png" width="420" alt="Results for a paradiddle, hand by hand">
 <img src="docs/screenshots/rudiments.png" width="420" alt="The 40 rudiments with their stickings">
@@ -154,6 +157,7 @@ js/musicxml.js    MusicXML to ABC (tested)
 js/library.js     what's in the library, with library/*.abc
 js/rudiments.js   the 40 rudiments      js/kit.js  drum kit exercises
 js/runs.js        random bars and levels js/staff.js draws them
+js/drumstaff.js   five-line drum notation (tested)
 js/play.js        the player            js/drumroom.js  the drum room
 js/songs.js       your own songs        js/kitsheet.js  connecting a kit
 js/shelf.js       the library screen    js/free.js  free practice
