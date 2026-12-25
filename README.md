@@ -51,9 +51,11 @@ Most practice apps log your time and leave the listening to you. Ostinato follow
 - Twelve grooves to play along with
 
 **Your own songs**
-- Drop in an MP3 or WAV, and Ostinato finds the drums, the tempo and the bars. A few seconds later it's a chart of falling notes for snare, kick and cymbals
+- Drop in an MP3 or WAV, and Ostinato finds the drums, the tempo and the bars. Soon after, it's a chart: kick, snare, three toms, open and closed hi-hat, crash and ride, each on its own
+- Read it as drum notation, or as falling notes with a lane for every pad
 - **Wait for me** stops the song at each hit until you play it. **Keep time** plays the song and marks every hit against it. **Play it to me** lets you watch and listen first
 - Slow a song down to half speed without changing its pitch, practise a few bars at a time, or go straight to the bars that went worst
+- With an e-kit connected, only the exact pad counts. A hit on the wrong tom or cymbal is marked wrong. You can turn that off
 - Shape the chart: how sensitive it is, the smallest gap between hits, snapping to 8ths, triplets or 16ths, which drums to play, the tempo and where the bars start
 - Songs stay on your device. Nothing is uploaded
 
@@ -108,7 +110,7 @@ New here? A guided tour starts the first time you open it, and lives in Settings
 | `Space` | Start or stop. While a drum exercise runs, it's the kick |
 | `Esc` | Stop a run |
 | `F` `J` | Left and right hand in Drums |
-| `F` `Space` `J` | Snare, kick and cymbals in Your songs |
+| `F` `Space` `J` | Snare and toms, kick, and cymbals in Your songs |
 | `A` to `K`, `W` `E` `T` `Y` `U` | Piano keys, when the keyboard is what Ostinato listens to. `Z` and `X` change octave |
 | `T` | Tap the tempo |
 | `↑` `↓` | Change the tempo by 1 (hold `Shift` for 10) |
@@ -129,17 +131,28 @@ Every piece in `library/` is in the public domain. The files are ABC, and each o
 
 ## How a song becomes a chart
 
-Everything happens in the browser, in a worker, at about a second for a two-minute song.
+Everything happens in the browser, in a worker. A song of three and a half minutes took 14 seconds on the computer it was measured on. A phone takes longer.
 
-1. The recording is decoded with Web Audio and split into nine frequency bands, from 35 Hz to 14 kHz.
-2. Every sudden jump in any band is a possible hit. For each one, 32 numbers describe how much each band jumped, how loud it is and how it rings.
-3. Three very small neural networks, one a drum, say how likely it is that the kick, the snare or a cymbal was hit. Their numbers are in `js/drumears.js` (10 KB).
-4. The tempo comes from how the hits repeat, and the beats follow a band that speeds up or slows down.
-5. Drum parts repeat, so a doubtful hit is checked against the same place in the bars around it.
+1. The recording is decoded with Web Audio and turned into a picture of its sound: 64 bands of pitch, 100 times a second. It is scaled, so a quiet file looks like a loud one.
+2. A small neural network looks at each moment with a third of a second either side. It says how likely each of nine sounds is: kick, snare, high tom, mid tom, floor tom, closed hi-hat, open hi-hat, crash and ride. Its numbers are in `js/drumears.js` (175 KB), and it runs in plain JavaScript.
+3. The tempo comes from how the hits repeat, and the beats follow a band that speeds up or slows down. Bar 1 goes where the hits best fit the way drummers usually play.
+4. Doubtful hits are checked on a grid of sixteenths against the most similar bars in the song, and a little against where that drum usually falls. Clear hits and clear gaps are left alone, so fills stay.
+5. Two hands can't play three things at once, so if it hears that, the least likely one goes.
 
-How well does it do? On 21 recordings of real drummers that it was never tuned on, it found 98% of the clear kicks, 96% of the clear snares and 98% of the clear cymbals, with 3 to 13 wrong hits for every 100 real ones. With a band mixed in as loud as the drums, the snare drops to 83%, with 11 wrong for every 100. Quiet ghost notes are often missed. The tempo, or half or double it, was right in 62 tests out of 63. Bar 1 was in the right place about three times in four. The sliders and the bar line buttons are there for the rest.
+How well does it do? It was scored on 18 performances by drummers, on kits that it never heard in training, each in four versions. The first number is how many of the real hits it found. The second is how many wrong hits it added for every 100 real ones.
 
-The networks were tuned on performances from the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) by Google (CC BY 4.0), played through sampled kits. The recordings used for checking come from the same dataset. None of its audio is in this repository.
+| | Kick | Snare | Any cymbal | Any tom |
+| --- | --- | --- | --- | --- |
+| Drums alone | 99, 1 | 90, 3 | 98, 1 | 83, 12 |
+| With a band as loud as the drums | 99, 3 | 78, 4 | 97, 4 | 60, 20 |
+| With a much louder band | 95, 5 | 72, 5 | 95, 5 | 45, 27 |
+| A poor file: echo, hiss, muffled, low-quality MP3 | 92, 6 | 74, 6 | 82, 5 | 55, 24 |
+
+Knowing which cymbal or tom it was is harder. With a band, it put 97% of closed hi-hats, 61% of rides, 46% of open hi-hats and 32% of crashes on the right line. The mid tom is often taken for its neighbours. Quiet ghost notes on the snare are the snare hits it misses most. The tempo, or half or double it, was right every time, and bar 1 about seven times in ten. The sliders and the bar line buttons are there for the rest.
+
+The labels in the dataset are up to 120 ms off in some recordings. The shift was measured from the sound and corrected, before training and before scoring.
+
+The network was trained on recordings from the [Expanded Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/e-gmd) by Google (CC BY 4.0), and on drum parts from the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) (CC BY 4.0) played through other sampled and made-up kits. Many had a pretend band mixed in, partly from [NSynth](https://magenta.tensorflow.org/datasets/nsynth) notes (CC BY 4.0), and many were spoiled on purpose to sound like bad files. None of that audio is in this repository.
 
 ## How it's built
 
@@ -150,6 +163,7 @@ js/ear.js         sound to notes and hits, MIDI messages, delay (tested)
 js/follow.js      matching what you play to the music, scoring, history (tested)
 js/drill.js       the same for sticking patterns and songs (tested)
 js/hearsong.js    a recording to a drum chart, slowing down (tested)
+js/drumnet.js     the network that hears each drum     js/drumears.js  its numbers
 js/ekit.js        which note is which pad on an electronic kit (tested)
 js/clock.js       a steady clock for timing hits (tested)
 js/score.js       reads the notes, bars and repeats out of the music (tested)
@@ -175,7 +189,7 @@ sw.js             offline cache, with all the music in it
 - Very high notes and ringing pedal can be misheard. **Accept the right note in any octave** is on to start with, for that reason.
 - One pad can't tell your hands apart through a microphone, so there the hand comes from the sticking.
 - MIDI works in Chrome, Edge and Firefox, but not in Safari or any browser on an iPhone or iPad.
-- A song's chart is a good guess, not a transcription. Toms are charted with the snare, and open and closed hi-hats aren't told apart in recordings.
+- A song's chart is a good guess, not a transcription. Toms, open hi-hats and crashes are the hardest to hear, so expect to find some on the wrong line or missing.
 - With a microphone, wear headphones while a song plays, or it hears the song's own drums. It can't tell drums apart either, so any strike counts for what's due.
 - Copy-protected files from streaming services can't be opened. MP3, WAV, FLAC and Ogg can, and M4A in most browsers.
 - Bluetooth headphones add a delay. Measure again after you change speakers or headphones, or use a cable.
