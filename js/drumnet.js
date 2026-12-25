@@ -38,6 +38,33 @@ export function picture(samples, rate, progress = () => {}) {
   const mean = new Float32Array(BANDS); for (let i = 0; i < X.length; i++) mean[i % BANDS] += X[i] / frames; for (let i = 0; i < X.length; i++) X[i] -= mean[i % BANDS]; return { X, frames, mean };
 }
 
+/**
+ * The same picture twice: of the whole song, and of what the splitter says is drums. shares: 43 times a second, 1024 pitches from 0 to 255. Samples are at 44100 a second.
+ * Returns { X, D, frames }, each frames × 64.
+ */
+export function pictures(samples, shares, progress = () => {}) {
+  const rate = 44100; const hop = 441; const frames = Math.floor(samples.length / hop); const X = new Float32Array(frames * BANDS); const D = new Float32Array(frames * BANDS); const rows = shares.length / 1024; let e = 0; let c = 0; for (let i = 0; i < samples.length; i += 7) { e += samples[i] ** 2; c += 1; } const rms = Math.sqrt(e / Math.max(1, c)) + 1e-9; let lift = 0; let done = 0;
+  // Above 11 kHz the splitter has no say, so the share just below stands for it.
+  const top = new Float32Array(rows); for (let r = 0; r < rows; r++) { let s = 0; for (let k = 880; k < 1000; k++) s += shares[r * 1024 + k]; top[r] = s / 120 / 255; }
+  for (const [n, lo, hi] of [[4096, 0, LOW], [1024, LOW, BANDS]]) {
+    const fft = createFft(n); const bands = bank(rate, n, lo, hi); const win = new Float32Array(n); for (let i = 0; i < n; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n); const g = 24 / rms / n; const re = new Float32Array(n); const im = new Float32Array(n); const used = Math.min(n / 2, Math.max(...bands.map(([a, w]) => a + w.length))) + 1; const need = n === 4096 ? 1024 : used; const wide = 4096 / n; const cols = 1024 / wide;
+    const mags = [new Float32Array(need), new Float32Array(need)]; const share = new Float32Array(need); const hold = n === 4096 ? new Float32Array(frames * used) : null; let all = 0; let drums = 0; const L = new Float32Array(used); const R = new Float32Array(used);
+    const at = (r, k) => { let s = 0; const o = r * 1024 + k * wide; for (let i = 0; i < wide; i++) s += shares[o + i]; return s / wide / 255; };
+    const sum = (V, f, to) => { for (let q = 0; q < bands.length; q++) { const [s, w] = bands[q]; let x = 0; for (let k = 0; k < w.length; k++) x += V[s + k] * w[k]; to[f * BANDS + lo + q] = x; } };
+    for (let f = 0; f < frames; f += 2) {
+      const a = f * hop - n / 2; const b = a + hop; for (let i = 0; i < n; i++) { re[i] = (samples[a + i] || 0) * win[i]; im[i] = (samples[b + i] || 0) * win[i]; } fft(re, im);
+      for (let k = 0; k < need; k++) { const j = (n - k) % n; mags[0][k] = Math.hypot(re[k] + re[j], im[k] - im[j]) * 0.5; mags[1][k] = Math.hypot(im[k] + im[j], re[j] - re[k]) * 0.5; }
+      for (let h = 0; h < 2 && f + h < frames; h++) {
+        const p = ((f + h) * hop) / 1024; const r0 = Math.min(rows - 1, Math.floor(p)); const r1 = Math.min(rows - 1, r0 + 1); const w = p - Math.floor(p); const m = mags[h]; const high = top[r0] * (1 - w) + top[r1] * w; for (let k = 0; k < need; k++) share[k] = k < cols ? at(r0, k) * (1 - w) + at(r1, k) * w : high;
+        for (let k = 0; k < used; k++) L[k] = Math.log1p(m[k] * g); sum(L, f + h, X);
+        if (hold) { for (let k = 0; k < need; k++) { const v = m[k] * share[k]; all += m[k] * m[k]; drums += v * v; if (k < used) hold[(f + h) * used + k] = v; } } else { for (let k = 0; k < used; k++) R[k] = Math.log1p(m[k] * share[k] * g * lift); sum(R, f + h, D); }
+      } if (!(f % 2000)) progress(done + (f / frames) * 0.5);
+    }
+    if (hold) { lift = Math.min(30, Math.sqrt(all / (drums + 1e-9))); for (let f = 0; f < frames; f++) { for (let k = 0; k < used; k++) R[k] = Math.log1p(hold[f * used + k] * g * lift); sum(R, f, D); } } done += 0.5;
+  }
+  for (const V of [X, D]) { const mean = new Float32Array(BANDS); for (let i = 0; i < V.length; i++) mean[i % BANDS] += V[i] / frames; for (let i = 0; i < V.length; i++) V[i] -= mean[i % BANDS]; } return { X, D, frames };
+}
+
 let net = null;
 /** Weights are kept as whole numbers from -127 to 127, with one scale for each output. */
 function unpack() {

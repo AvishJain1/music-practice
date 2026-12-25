@@ -1,6 +1,6 @@
 // Listens to a whole recording and writes a drum chart for it: possible hits, which drum or cymbal each one is, the beat, bars, and snapping.
 // Pure logic, no page. The chart has the same shape as the ones in kit.js, so drill.js marks it like any other pattern.
-import { VOICES, FPS, BANDS, picture, listen } from './drumnet.js';
+import { VOICES, FPS, BANDS, picture, pictures, listen } from './drumnet.js';
 
 const median = (l) => { if (!l.length) return 0; const s = [...l].sort((a, b) => a - b); return s[s.length >> 1]; };
 const share = (l, p) => { const s = Float32Array.from(l).sort(); return s[Math.min(s.length - 1, Math.floor(s.length * p))] || 0; };
@@ -14,6 +14,8 @@ export const padOf = (voice) => (voice === 'closed' || voice === 'open' || voice
 const listsOf = (found) => Object.fromEntries(VOICES.map((v) => [v, found[v] || (v === 'closed' && found.hat) || []]));
 /** True for a song charted by the older, less able ear. */
 export const isOld = (song) => !!song.found.hat;
+/** Which ear charted a song: 3 is the one that has the drums split out first. */
+export const EAR = 3; export const isRough = (song) => song.ear !== EAR;
 /** How a chart is made until you change it. */
 export const newSet = () => ({ sensitivity: 50, gap: 70, snap: 0, off: [], first: null, per: 4 });
 /** "03 - My_Song (live).mp3" as a title. */
@@ -28,13 +30,14 @@ export function peaksOf(z, n, frames, least = -4) {
 
 /**
  * samples: one channel. Returns { length, found, env, fps, lead }: everything needed to make a chart, small enough to keep.
+ * drums: { shares, read } when the drums have been split out (see drumsplit.js and listener.js). Without it, the older ear hears the whole song at once.
  * found has, for each voice, every moment that might be a hit as [seconds, sureness in log odds, loudness].
  */
-export function hearSong(samples, rate, progress = () => {}) {
-  const pic = picture(samples, rate, (p) => progress(p * 0.3)); const { X, frames } = pic; const z = listen(pic, (p) => progress(0.3 + p * 0.7)); const N = VOICES.length; const r2 = (v) => Math.round(v * 100) / 100; const hop = Math.round(rate / FPS) / rate;
+export function hearSong(samples, rate, progress = () => {}, drums = null) {
+  const pic = drums ? pictures(samples, drums.shares, (p) => progress(p * 0.5)) : picture(samples, rate, (p) => progress(p * 0.3)); const { frames } = pic; const X = pic.D || pic.X; const z = drums ? drums.read(pic, (p) => progress(0.5 + p * 0.5)) : listen(pic, (p) => progress(0.3 + p * 0.7)); const N = VOICES.length; const r2 = (v) => Math.round(v * 100) / 100; const hop = Math.round(rate / FPS) / rate;
   const env = new Float32Array(frames); for (let i = 2; i < frames; i++) { let s = 0; for (let b = 0; b < BANDS; b++) { const d = X[i * BANDS + b] - X[(i - 2) * BANDS + b]; if (d > 0) s += d; } env[i] = s; } const top = share(env, 0.99) || 1; for (let i = 0; i < frames; i++) env[i] = Math.min(1.2, env[i] / top) * 0.3;
   const found = {}; VOICES.forEach((v, n) => { const [lo, hi] = LOUD[v]; found[v] = peaksOf(z, n, frames).map(([i, s, f]) => { let loud = 0; for (let b = lo; b < hi; b++) { let m = -9; for (let k = 0; k < 4; k++) m = Math.max(m, X[Math.min(frames - 1, i + k) * BANDS + b]); loud += m / (hi - lo); } const p = 1 / (1 + Math.exp(-s)); for (let q = -2; q <= 2; q++) if (env[i + q] !== undefined) env[i + q] += p * (FAMILY[v] === 'hat' ? 0.4 : 1) * (1 - Math.abs(q) / 3); return [Math.max(0, Math.round(f * hop * 1e4) / 1e4), r2(Math.min(9, s)), r2(loud)]; }); });
-  return { length: samples.length / rate, found, env: env.map(r2), fps: 1 / hop, lead: 0 };
+  return { length: samples.length / rate, found, env: env.map(r2), fps: 1 / hop, lead: 0, ear: drums ? EAR : 2 };
 }
 
 /** How well times sit on a grid of `snap` steps a beat: 1 is exactly, 0 is no better than chance. */
@@ -102,6 +105,18 @@ export function pool(lists) {
   const g = ['high', 'mid', 'low']; const out = { ...lists }; const even = (s) => 1 / (1 + Math.exp(-s));
   const all = g.flatMap((v) => lists[v].map((x) => ({ v, x }))).sort((a, b) => a.x[0] - b.x[0]); const gain = new Map(); for (let i = 0; i < all.length; i++) { let miss = 1; const near = new Map(); let top = true; for (const d of [-1, 1]) for (let k = i + d; all[k] && Math.abs(all[k].x[0] - all[i].x[0]) < 0.03; k += d) { if (all[k].v === all[i].v) continue; if (all[k].x[1] > all[i].x[1] || (all[k].x[1] === all[i].x[1] && k < i)) { top = false; break; } near.set(all[k].v, Math.max(near.get(all[k].v) ?? -9, all[k].x[1])); } if (!top || !near.size) continue; const p = even(all[i].x[1]); miss = 1 - p; for (const s of near.values()) miss *= 1 - even(s); miss = Math.max(miss, 1e-4); gain.set(all[i].x, Math.max(all[i].x[1], Math.log((1 - miss) / miss))); } for (const v of g) out[v] = lists[v].map((x) => (gain.has(x) ? [x[0], gain.get(x), x[2]] : x)); return out;
 }
+/**
+ * A drummer keeps time on the hi-hat or on the ride and stays there for a while. So where one of the two is struck and it's hard to say which,
+ * the strikes around it decide.
+ */
+export function settle(lists, { stay = 1.2, span = 3 } = {}) {
+  const even = (s) => 1 / (1 + Math.exp(-s)); const out = { ...lists };
+  const all = ['closed', 'ride'].flatMap((v) => lists[v].map((x) => ({ v, x }))).sort((a, b) => a.x[0] - b.x[0]); const at = []; for (const { v, x } of all) { let e = at.at(-1); if (!e || x[0] - e.t > 0.03 || e[v]) { e = { t: x[0], closed: null, ride: null }; at.push(e); } e[v] = x; }
+  const val = (e, v) => (e[v] ? Math.max(-4, Math.min(4, e[v][1])) : -4); for (const e of at) { e.d = val(e, 'closed') - val(e, 'ride'); e.w = even(Math.max(val(e, 'closed'), val(e, 'ride'))); } const swap = new Map(); let from = 0;
+  for (let i = 0; i < at.length; i++) { const e = at[i]; while (at[from].t < e.t - span) from += 1; let s = 0; let w = 1; for (let k = from; k < at.length && at[k].t <= e.t + span; k++) if (k !== i) { s += at[k].d * at[k].w; w += at[k].w; } const lean = (stay * s) / w; if (Math.sign(e.d + lean) === Math.sign(e.d) || Math.abs(e.d) > 6) continue; const [win, lose] = e.d > 0 ? ['ride', 'closed'] : ['closed', 'ride']; const big = Math.max(val(e, 'closed'), val(e, 'ride')); if (e[win]) swap.set(e[win], big); else swap.set(e[lose], null); if (e[win]) swap.set(e[lose], -4); }
+  for (const v of ['closed', 'ride']) { const o = v === 'closed' ? 'ride' : 'closed'; out[v] = [...lists[v].filter((x) => swap.get(x) !== null).map((x) => (swap.has(x) ? [x[0], swap.get(x), x[2]] : x)), ...lists[o].filter((x) => swap.get(x) === null)].sort((a, b) => a[0] - b[0]); }
+  return out;
+}
 /** Two hands can't play three things at once, and nobody strikes a hi-hat open and closed together. Where the ear heard that, the surer one stays. */
 export function playable(picked) {
   const all = VOICES.flatMap((v) => picked[v].map((x) => ({ v, x }))).sort((a, b) => a.x[0] - b.x[0]); const drop = new Set(); const pairs = [['closed', 'open'], ['closed', 'ride'], ['open', 'ride'], ['crash', 'ride'], ['high', 'mid'], ['mid', 'low'], ['high', 'low'], ['crash', 'open'], ['crash', 'closed']];
@@ -115,7 +130,9 @@ export function choose(list, sensitivity, gap) {
 }
 
 /** How much surer than even a voice has to be at the middle of the sensitivity slider. */
-export const BAR = { kick: -0.5, snare: -0.5, high: 0.5, mid: 0.5, low: 0.5, closed: -0.5, open: 0, crash: 0, ride: 0 };
+export const BAR = { kick: 0.25, snare: 0, high: 0, mid: 0, low: -0.25, closed: 0.25, open: 0.25, crash: 0, ride: 0.75 };
+/** The same for the older ear. */
+const WAS = { kick: -0.5, snare: -0.5, high: 0.5, mid: 0.5, low: 0.5, closed: -0.5, open: 0, crash: 0, ride: 0 };
 /** Which half beat of eight a bar of four starts on, from how well every hit fits where drummers usually play. */
 export function findOne(picked, beats) {
   const best = Array(8).fill(0); VOICES.forEach((v, n) => { for (const [t, s] of picked[v]) { const x = toBeat(beats, t) * 4; const r = Math.round(x); if (Math.abs(x - r) > 0.3) continue; const w = Math.min(1, 0.4 + s * 0.2); for (let p = 0; p < 8; p++) best[p] += w * (USUAL[n][(((r - p * 2) % 16) + 16) % 16] - MEAN[n]); } }); return best;
@@ -126,8 +143,8 @@ export function findOne(picked, beats) {
  * `beat` on each hit is its time in the recording counted at a steady `bpm`, which is what drill.js expects. `bar` and `step` follow the band, `sub` steps to a beat.
  * snap: 0 leaves hits where they were heard, 2 is eighths, 3 triplets, 4 sixteenths. per: beats in a bar. first: where the first bar starts, in half beats, or null to work it out. off: pads to leave out.
  */
-export function makeChart(song, { sensitivity = 50, gap = 70, snap = 0, off = [], first = null, per = 4, like, usual } = {}) {
-  const { bpm } = song; let { beats } = song; const old = isOld(song); const lists = old ? listsOf(song.found) : pool(listsOf(song.found)); const three = suitSnap(song) === 3; const pick = (l) => Object.fromEntries(VOICES.map((v) => [v, choose(l[v], sensitivity - (old ? 0 : BAR[v] * 14 + 7), gap)])); let picked = pick(lists);
+export function makeChart(song, { sensitivity = 50, gap = 70, snap = 0, off = [], first = null, per = 4, like, usual, habit } = {}) {
+  const { bpm } = song; let { beats } = song; const old = isOld(song); const rough = isRough(song); const bar = rough ? WAS : BAR; const all = listsOf(song.found); const lists = old ? all : pool(rough ? all : settle(all, habit)); const three = suitSnap(song) === 3; const pick = (l) => Object.fromEntries(VOICES.map((v) => [v, choose(l[v], sensitivity - (old ? 0 : bar[v] * 14 + 7), gap)])); let picked = pick(lists);
   // The grid sits where the hits do.
   const offs = VOICES.flatMap((v) => (FAMILY[v] === 'hat' ? [] : picked[v])).map(([t]) => { const x = toBeat(beats, t) * 4; return (x - Math.round(x)) / 4; }); const nudge = (median(offs) * 60) / bpm; if (Math.abs(nudge) < 0.04) beats = beats.map((b) => b + nudge);
   // Bars start where the kick is and the snare isn't. The beat can also be half a beat out, so both are tried.

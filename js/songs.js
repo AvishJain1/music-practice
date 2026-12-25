@@ -2,7 +2,8 @@
 import { $, $$, h, render, icon, toast, segmented, pickFiles, confirmSheet, promptSheet, menu } from './ui.js';
 import { openDb } from './idb.js';
 import { uid, todayKey, prettyDate } from './dates.js';
-import { ROWS, FAMILY, padOf, isOld, newSet, titleOf, findBeats, findPulse, makeChart, suitSnap, reachOf, together, hardest, crisp, createWaiter } from './hearsong.js';
+import { ROWS, FAMILY, padOf, isRough, newSet, titleOf, findBeats, findPulse, makeChart, suitSnap, reachOf, together, hardest, crisp, createWaiter } from './hearsong.js';
+import { plain, splitDrums } from './splitter.js';
 import { createDrill, findShift, markAgain } from './drill.js';
 import { TIMING } from './follow.js';
 import { audio, heardAt, clickAt, drum, createTrack } from './audio.js';
@@ -35,6 +36,12 @@ export function createSongs(outer) {
     return new Promise((ok, no) => { count += 1; asked.set(count, { ok, no, progress }); worker.postMessage({ ...msg, n: count }, moved); });
   }
   const mono = (b) => { const o = new Float32Array(b.length); const n = b.numberOfChannels; for (let c = 0; c < n; c++) { const x = b.getChannelData(c); for (let i = 0; i < o.length; i++) o[i] += x[i] / n; } return o; };
+  /** Everything a chart needs, from a decoded recording. The drums are split out first. If that can't be done here, the older ear hears the whole song at once, and `ear` says so. */
+  async function hear(b, tell) {
+    let x = null; let shares = null; try { x = await plain(b); shares = await splitDrums(x, (p) => tell('Splitting the drums from the song', p * 0.8)); } catch (err) { console.warn('The drums couldn\'t be split out', err); }
+    const rest = (p) => tell(shares ? 'Working out who plays what' : 'Finding the drums and the beat', shares ? 0.8 + p * 0.2 : p); if (shares) { rest(0); const copy = x.slice(); try { return await ask({ do: 'hear', samples: copy, rate: 44100, shares }, [copy.buffer, shares.buffer], rest); } catch (err) { console.warn(err); shares = null; } }
+    const m = mono(b); return ask({ do: 'hear', samples: m, rate: b.sampleRate }, [m.buffer], rest);
+  }
   const work = (text, p = null) => { busy = text ? { text, p } : null; const el = $('#work'); if (!el) return; el.hidden = !busy; if (busy) { $('#workt').textContent = text; $('#workp').style.width = `${Math.round((p ?? 0) * 100)}%`; } };
 
   async function add(files) {
@@ -42,7 +49,7 @@ export function createSongs(outer) {
     const name = titleOf(f.name); try {
       work(`Opening ${name}`, 0.03); let b; try { b = await audio().decodeAudioData(await f.arrayBuffer()); } catch { toast('This browser couldn\'t open that file. If it plays elsewhere, save it as an MP3 or WAV first.', { timeout: 6000 }); return; }
       if (b.duration < 8) { toast('That\'s too short to find a beat in. Choose something over 8 seconds.'); return; } if (b.duration > LIMIT) { toast('That\'s longer than 15 minutes. Choose a single song.'); return; }
-      work('Finding the drums and the beat', 0.12); const x = mono(b); const s = await ask({ do: 'hear', samples: x, rate: b.sampleRate }, [x.buffer], (p) => work('Finding the drums and the beat', 0.12 + p * 0.85));
+      work('Splitting the drums from the song', 0.05); const s = await hear(b, (text, p) => work(text, 0.05 + p * 0.92));
       const one = { id: uid(), name, added: Date.now(), set: newSet(), goes: [], ...s }; let kept = true; try { await shelf().put('files', one.id, new Blob([f], { type: f.type })); await shelf().put('songs', one.id, one); } catch { kept = false; mem.set(one.id, { song: one, file: f }); } free(); buf = b; bufOf = one.id; if (!kept) toast('There isn\'t room to keep this song. It\'ll be here until you close the page.', { timeout: 6000 }); work(null); if (here()) go(`drums/songs/${one.id}`);
     } catch (err) { console.warn(err); toast('Something went wrong while listening to that song. Try it again.'); } finally { work(null); }
   }
@@ -55,7 +62,7 @@ export function createSongs(outer) {
       <div class="panel work" id="work" ${busy ? '' : h`hidden`} role="status"><b id="workt">${busy?.text || ''}</b><div class="fill"><i id="workp" style="width:${Math.round((busy?.p || 0) * 100)}%"></i></div></div>
       ${songs.length ? h`<div class="ruds">${songs.map((s) => { const best = Math.max(0, ...s.goes.filter((g) => g.mode === 'time').map((g) => g.acc)); return h`<a class="rud song" href="#/drums/songs/${s.id}"><b>${s.name}</b><span class="muted num">${clock(s.length)}, about ${Math.round(s.bpm)} bpm</span><span class="num muted">${best ? `Best ${best}%` : s.goes.length ? 'Started' : 'New'}</span></a>`; })}</div>` : ''}
       <button class="drop" data-g="add">${icon('music')}<b>Drop an MP3 or WAV here</b><span>or press to choose one</span></button>
-      <p class="muted small" style="margin-top:14px">Songs stay on this device. They aren't sent anywhere, and they aren't in your backup file. The chart is worked out by ear, so expect some wrong notes in a busy recording. Kicks, snares and hi-hats come out best. One tom or cymbal can be mistaken for another.</p>`);
+      <p class="muted small" style="margin-top:14px">Songs stay on this device. They aren't sent anywhere, and they aren't in your backup file. The chart is worked out by ear, so expect some wrong notes in a busy recording. Kicks, snares and hi-hats come out best, and one tom or cymbal can be mistaken for another. The first song also downloads the part that splits out the drums. That's 10 MB, once.</p>`);
   }
 
   // ---- one song
@@ -84,7 +91,7 @@ export function createSongs(outer) {
         <canvas id="map" class="map" aria-hidden="true"></canvas><input type="range" id="seek" min="0" max="${Math.floor(song.length)}" step="1" value="${Math.round(part ? chart.bars[part[0]] : pos)}" aria-label="Where to start" ${part ? h`disabled` : ''}>
         <div class="row wrap maprow"><span class="num muted" id="stime">${clock(part ? chart.bars[part[0]] : pos)} of ${clock(song.length)}</span><span class="pbars">Bars <input type="number" id="ba" min="1" max="${n}" value="${wide[0] + 1}" aria-label="First bar"> to <input type="number" id="bb" min="1" max="${n}" value="${wide[1] + 1}" aria-label="Last bar"></span>${part ? h`<button class="btn small" data-g="whole">Whole song</button><label class="row"><input type="checkbox" data-opt="repeat" ${p.repeat ? h`checked` : ''}>Go round again</label>` : ''}</div></section>
       ${result ? card() : ''}
-      <section class="panel tune"><h2>The chart</h2>${isOld(song) ? h`<p class="fix">This song was charted before Ostinato could tell toms and cymbals apart. <button class="btn small" data-g="rehear">Listen to it again</button></p>` : ''}<p class="muted" id="sum">${summary()}</p>
+      <section class="panel tune"><h2>The chart</h2>${isRough(song) ? h`<p class="fix">This song was charted without splitting the drums out first, so expect more mistakes. The splitter is a 10 MB download, once. <button class="btn small" data-g="rehear">Listen to it again</button></p>` : ''}<p class="muted" id="sum">${summary()}</p>
         <div class="setting"><div><b>Sensitivity</b><p>Turn it up if hits are missing, down if there are too many.</p></div><span class="row"><input type="range" id="sens" min="0" max="100" step="1" value="${t.sensitivity}" aria-label="Sensitivity"><output class="num" id="sensv">${t.sensitivity}</output></span></div>
         <div class="setting"><div><b>Smallest gap</b><p>One loud hit can sound like two. Anything closer than this on the same drum is one hit.</p></div><span class="row"><input type="range" id="gap" min="30" max="250" step="10" value="${t.gap}" aria-label="Smallest gap in milliseconds"><output class="num" id="gapv">${t.gap} ms</output></span></div>
         <div class="setting"><div><b>Snap to the beat</b><p id="snaph">${snapHint()}</p></div>${segmented('snap', t.snap, [['0', 'Off'], ['2', '8ths'], ['3', 'Triplets'], ['4', '16ths']])}</div>
@@ -172,7 +179,7 @@ export function createSongs(outer) {
   /** The marks so far, as they'd be if the song had been started so that it reads `opt.start` now. Only hits before song time `z` are kept. */
   function remark(opt, z) { const r = run; const was = r.opt.start; const by = opt.start - was; r.raw = r.raw.filter((e) => (e.t - was) * r.speed < z - 0.05).map((e) => ({ ...e, t: e.t + by })); r.opt = opt; r.d = markAgain([{ ...opt, at: opt.start, pat: r.pat }], r.raw, 0)[0].d; r.d.tick(opt.start + z / r.speed + opt.reach - 0.002); marks.clear(); r.tally = {}; r.d.marks.forEach(put); }
   /** You've stopped playing, so the song does too. The bar you stopped in will be played again, so it isn't marked yet. */
-  function pause() { const b = barAt(run.quiet + 0.02); const back = Math.max(run.first, chart.bars[b] ?? 0); hush(); track.stop(); remark(run.opt, back); run.held = back; run.woke = performance.now(); paint(); map(); say(`Paused at bar ${b + 1}. Hit any ${source() === 'keys' ? 'drum' : 'pad'} and it counts you back in.`); }
+  function pause() { const b = barAt(run.quiet + 0.02); const back = Math.max(run.first, chart.bars[b] ?? 0); hush(); track.stop(); remark(run.opt, back); run.held = back; run.woke = performance.now(); paint(); map(); clockAt(back); say(`Paused at bar ${b + 1}. Hit any ${source() === 'keys' ? 'drum' : 'pad'} and it counts you back in.`); }
   /** Any hit starts it again, a bar of clicks before the bar you stopped in. */
   function resume() { const back = run.held; const { opt } = run; roll(back); const now = run.opt; run.opt = opt; remark(now, back); say('Counting in'); }
   const idle = () => { end(); state = 'idle'; run = null; goLabel(); if (song && chart) say(ready()); }; const goLabel = () => { const el = $('[data-g=go]'); if (el) render(el, goText()); };
@@ -208,8 +215,9 @@ export function createSongs(outer) {
       if (P().rest !== false && now > run.base) { if (run.quiet === null) { const from = (run.struck - run.opt.start) * run.speed + 0.25; const x = run.hits[firstAt(run.hits.map((q) => q.t), Math.max(from, run.from - 0.01))]; run.quiet = x ? x.t : Infinity; } if (p - behind() * run.speed > run.quiet + REST * run.speed && p < run.to - 0.5) { pause(); requestAnimationFrame(frame); return; } } }
     if (run.mode === 'hear') while (run.cue < times.length && times[run.cue] <= p) { const n = chart.hits[run.cue]; if (times[run.cue] > p - 0.1) light(n.pad, true); marks.set(run.cue, { state: 'played', at: performance.now() }); run.cue += 1; }
     if (run.mode !== 'wait' && now > run.base + (run.to - run.from) / run.speed + (run.mode === 'time' ? behind() + run.opt.reach : 0.1)) { stop(true); return; }
-    paint(); if (!(run.tick = ((run.tick || 0) + 1) % 6)) { map(); const s = $('#seek'); const v = Math.max(0, p); if (s) s.value = v; const c = $('#stime'); if (c) c.textContent = `${clock(v)} of ${clock(song.length)}`; } requestAnimationFrame(frame);
+    paint(); if (!(run.tick = ((run.tick || 0) + 1) % 6)) { map(); clockAt(p); } requestAnimationFrame(frame);
   }
+  const clockAt = (p) => { const s = $('#seek'); const v = Math.max(0, p); if (s) s.value = v; const c = $('#stime'); if (c) c.textContent = `${clock(v)} of ${clock(song.length)}`; };
   /** `ended` is true when it ran to its end by itself. */
   function stop(ended = false) {
     if (state === 'idle') return; if (state === 'starting') { idle(); say(ready()); return; } const r = run; const p = Math.max(0, where()); hush(); track.stop(); end(); lock?.release?.(); lock = null; state = 'idle'; run = null; if (!part) pos = ended ? 0 : chart.bars[barAt(p)] || 0; const sec = Math.round((performance.now() - r.t0) / 1000);
@@ -232,7 +240,7 @@ export function createSongs(outer) {
     const act = { go: () => (state === 'idle' ? start() : stop()), input: () => { stop(); inputSheet(ctx, { kind: 'hits', onClose: draw }); }, whole: () => { stop(); part = null; again(); }, half: () => retempo(song.bpm / 2), double: () => retempo(song.bpm * 2), earlier: () => tune((s) => { s.first = (chart.first + s.per * 2 - 1) % (s.per * 2); }), later: () => tune((s) => { s.first = (chart.first + 1) % (s.per * 2); }), fresh: () => { const b = findPulse(song); song.bpm = b.bpm; song.beats = b.beats; part = null; tune((s) => Object.assign(s, newSet())); toast('The chart is back as it was'); }, fix, rehear, hard: () => { part = [result.hard.from, Math.min(chart.bars.length - 1, result.hard.to)]; result = null; marks.clear(); draw(); $('.wayw')?.scrollIntoView({ block: 'nearest' }); }, more: () => menu(t, [{ label: 'Rename', icon: 'edit', run: rename }, { label: 'Delete', icon: 'trash', danger: true, run: drop }]) }[d.g]; act?.();
   }
   /** Charts a song again from the recording that was kept, with today's ear. */
-  async function rehear() { stop(); if (busy || !await load()) return; const one = song; try { say('Listening to it again. This takes a few seconds.'); const x = mono(buf); const s = await ask({ do: 'hear', samples: x, rate: buf.sampleRate }, [x.buffer], (p) => { if (song === one) say(`Listening to it again: ${Math.round(p * 100)}%`); }); Object.assign(one, s, { set: newSet() }); if (song !== one) { await shelf().put('songs', one.id, one); return; } part = null; result = null; index(makeChart(song, song.set)); await save(); draw(); toast('Charted again'); } catch (err) { console.warn(err); toast('Something went wrong while listening. Try it again.'); } }
+  async function rehear() { stop(); if (busy || !await load()) return; const one = song; try { const s = await hear(buf, (text, p) => { if (song === one) say(`${text}: ${Math.round(p * 100)}%`); }); Object.assign(one, s, { set: newSet() }); if (song !== one) { await shelf().put('songs', one.id, one); return; } part = null; result = null; index(makeChart(song, song.set)); await save(); draw(); toast(isRough(song) ? 'Charted again, without splitting the drums out' : 'Charted again'); } catch (err) { console.warn(err); toast('Something went wrong while listening. Try it again.'); } }
   async function rename() { const v = await promptSheet({ title: 'Rename this song', label: 'Name', value: song.name }); if (!v || !song) return; song.name = v; save(); draw(); }
   async function drop() { const one = song; if (!await confirmSheet({ title: `Delete ${one.name}?`, text: 'The chart, your goes and Ostinato\'s copy of the recording all go. The file you added isn\'t touched.', action: 'Delete', danger: true })) return; stop(); mem.delete(one.id); try { await shelf().del('songs', one.id); await shelf().del('files', one.id); } catch { /* it was never stored */ } song = null; go('drums/songs'); toast('Song deleted'); }
   function change(e) {

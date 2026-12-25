@@ -1,7 +1,8 @@
 // Offline support: cache the whole app on install and serve it from the cache.
 // Change VERSION whenever a file changes, so installed copies pick up the update.
-const VERSION = 'ostinato-29c70bb1';
+const VERSION = 'ostinato-0788ef9a';
 const PREFIX = 'ostinato-';
+const EXTRAS = `${PREFIX}extras-1a0c6fed`;
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'css/app.css',
@@ -21,6 +22,7 @@ const SHELL = [
   'js/drumears.js',
   'js/drumnet.js',
   'js/drumroom.js',
+  'js/drumsplit.js',
   'js/drumstaff.js',
   'js/ear-worklet.js',
   'js/ear.js',
@@ -37,6 +39,7 @@ const SHELL = [
   'js/kitsheet.js',
   'js/library.js',
   'js/listen.js',
+  'js/listener.js',
   'js/musicxml.js',
   'js/pitch.js',
   'js/play.js',
@@ -48,6 +51,8 @@ const SHELL = [
   'js/score.js',
   'js/shelf.js',
   'js/songs.js',
+  'js/splitter.js',
+  'js/splitworker.js',
   'js/staff.js',
   'js/steps.js',
   'js/store.js',
@@ -121,6 +126,8 @@ const SHELL = [
   'library/waltz-in-d-flat-op-64-no-1.abc',
   'library/winter-ade.abc',
   'library/yankee-doodle.abc',
+  'models/conv.wasm',
+  'models/listen.bin',
   'vendor/abcjs.js',
 ];
 
@@ -131,7 +138,7 @@ self.addEventListener('install', (e) => {
 // Other apps can share this origin, so only clear this app's own old caches.
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== VERSION).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== VERSION && k !== EXTRAS).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -141,6 +148,12 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
     const hit = request.mode === 'navigate' ? await cache.match('index.html') : await cache.match(request, { ignoreSearch: true });
-    return hit || fetch(request);
+    if (hit) return hit;
+    if (!request.url.includes('/models/split/')) return fetch(request);
+    // Big files that only some people need are kept the first time they're used.
+    const extra = await caches.open(EXTRAS); const kept = await extra.match(request);
+    if (kept) return kept;
+    const res = await fetch(request); if (res.ok) await extra.put(request, res.clone());
+    return res;
   })());
 });

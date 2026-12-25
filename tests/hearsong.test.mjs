@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { hearSong, findPulse, findBeats, makeChart, choose, compare as alike, playable, pool, findOne, peaksOf, isOld, padOf, USUAL, suitSnap, fitOf, titleOf, createWaiter, stretch, crisp, reachOf, together, hardest } from '../js/hearsong.js'; import { createDrill } from '../js/drill.js'; import { VOICES, picture, listen as read, BANDS } from '../js/drumnet.js';
+import { settle, hearSong, findPulse, findBeats, makeChart, choose, compare as alike, playable, pool, findOne, peaksOf, isOld, padOf, USUAL, suitSnap, fitOf, titleOf, createWaiter, stretch, crisp, reachOf, together, hardest } from '../js/hearsong.js'; import { createDrill } from '../js/drill.js'; import { VOICES, picture, listen as read, BANDS } from '../js/drumnet.js';
 const RATE = 44100;
 /** A made-up band: drums we know the place of, with a bass and chords on top. */
 export function band({ bpm = 120, bars = 12, swing = 0, music = 0.12, drift = 0, start = 0.4, rate = RATE } = {}) {
@@ -61,4 +61,10 @@ test('the small print: reach, one strike for all, the hardest bars, titles', () 
   const l = (g) => Array.from({ length: 20 }, (_, i) => ({ t: i * g, drum: 'hat', ns: [i] })); for (const [g, v, want] of [[0.1, 1, 0.06], [0.2, 1, 0.1], [1, 1, 0.13], [0.1, 0.5, 0.1]]) assert.ok(Math.abs(reachOf(l(g), v) - want) < 1e-9, `${g} at ${v}`); assert.deepEqual(together([{ t: 1, ns: [0] }, { t: 1.01, ns: [1] }, { t: 1.2, ns: [2] }]).map((x) => x.ns), [[0, 1], [2]]);
   const marks = Array.from({ length: 96 }, (_, i) => ({ bar: Math.floor(i / 8), good: !(i >= 32 && i < 64 && i % 2) })); assert.deepEqual(hardest(marks), { from: 4, to: 7, wrong: 0.5 }); assert.equal(hardest(marks.map((m) => ({ ...m, good: true }))), null);
   assert.equal(titleOf('03 - My_Song (live).mp3'), 'My Song (live)'); assert.equal(titleOf('99 Problems.wav'), '99 Problems'); assert.equal(titleOf('.mp3'), 'Untitled song');
+});
+
+test('torn between hi-hat and ride, it goes with the strikes around it', () => {
+  const none = () => Object.fromEntries(VOICES.map((v) => [v, []])); const l = none(); for (let i = 0; i < 16; i++) { l.closed.push([i / 4, i === 7 ? 0.2 : 3, 0]); if (i === 7) l.ride.push([i / 4 + 0.01, 0.6, 0]); } let s = settle(l); assert.ok(s.closed[7][1] >= 0.6 && s.ride[0][1] < 0, 'the odd one is a hi-hat');
+  const one = none(); for (let i = 0; i < 16; i++) (i === 7 ? one.closed : one.ride).push([i / 4, i === 7 ? 0.5 : 3, 0]); s = settle(one); assert.equal(s.closed.length, 0); assert.equal(s.ride.length, 16); assert.ok(s.ride.every((x, i, a) => !i || x[0] > a[i - 1][0]), 'in order');
+  const sure = none(); for (let i = 0; i < 16; i++) (i === 7 ? sure.ride : sure.closed).push([i / 4, i === 7 ? 5 : 3, 0]); s = settle(sure); assert.equal(s.ride.length, 1, 'a clear ride among hi-hats stays'); assert.deepEqual(settle(none()), none());
 });
