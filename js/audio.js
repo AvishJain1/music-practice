@@ -1,5 +1,6 @@
 // The metronome engine, tuner microphone and reference tones, on Web Audio.
 import { click } from './rhythm.js';
+import { step } from './grooves.js';
 import { detectPitch } from './pitch.js';
 
 let ctx;
@@ -30,8 +31,19 @@ function sound(m, level, time) {
   osc.stop(time + s.len + 0.01);
 }
 
-/** Clicks are queued a fraction ahead on the audio clock, so a busy page can't make them late. */
-export function createMetronome(getSettings) {
+let noise;
+/** One drum, made from tones and noise. */
+export function drum(name, level, time = 0) {
+  const ac = audio(); const t = Math.max(time, ac.currentTime);
+  if (!noise) { noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const env = (v, len) => { const g = ac.createGain(); g.gain.setValueAtTime(v * level, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); g.connect(ac.destination); return g; };
+  const tone = (from, to, v, len, type = 'sine') => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len * 0.5); o.connect(env(v, len)); o.start(t); o.stop(t + len); };
+  const hiss = (type, f, v, len) => { const n = ac.createBufferSource(); n.buffer = noise; const q = ac.createBiquadFilter(); q.type = type; q.frequency.value = f; n.connect(q).connect(env(v, len)); n.start(t, Math.random() * 0.5, len); };
+  if (name === 'kick') { tone(150, 46, 0.95, 0.26); tone(900, 200, 0.12, 0.02, 'triangle'); } else if (name === 'snare') { tone(230, 160, 0.35, 0.12, 'triangle'); hiss('highpass', 1600, 0.45, 0.16); } else if (name === 'hat') hiss('highpass', 7500, 0.28, 0.05); else { hiss('highpass', 6000, 0.14, 0.4); tone(5200, 5100, 0.05, 0.3, 'square'); }
+}
+
+/** Sounds are queued a fraction ahead on the audio clock, so a busy page can't make them late. */
+function createEngine(first, step, play) {
   const worker = new Worker(new URL('./ticker.js', import.meta.url));
   const queue = [];
   let pos = null;
@@ -39,25 +51,29 @@ export function createMetronome(getSettings) {
     while (pos && pos.time < ctx.currentTime + 0.15) {
       // After a long stall, skip ahead rather than fire a burst of late clicks.
       if (pos.time < ctx.currentTime - 0.2) pos.time = ctx.currentTime + 0.05;
-      const m = getSettings();
-      const c = click(m, pos);
-      if (c.now.level) sound(m, c.now.level, c.now.time);
+      const c = step(pos);
+      play(c.now);
       queue.push(c.now);
       pos = c.next;
     }
   };
   return {
     get playing() { return !!pos; },
-    start() { audio(); queue.length = 0; pos = { bar: 0, beat: 0, sub: 0, time: ctx.currentTime + 0.1 }; worker.postMessage(1); },
+    start() { audio(); queue.length = 0; pos = { ...first(), time: ctx.currentTime + 0.1 }; worker.postMessage(1); },
     stop() { pos = null; queue.length = 0; worker.postMessage(0); },
     /** The click being heard now, for drawing. */
     current() {
-      const t = ctx ? ctx.currentTime - (ctx.outputLatency || 0) : 0;
+      const t = heardAt();
       while (queue.length > 1 && queue[1].time <= t) queue.shift();
       return queue[0] && queue[0].time <= t ? { ...queue[0], since: t - queue[0].time } : null;
     },
   };
 }
+/** The point on the audio clock that is coming out of the speakers now. */
+export const heardAt = () => (ctx ? ctx.currentTime - (ctx.outputLatency || 0) : 0);
+export const createMetronome = (get) => createEngine(() => ({ bar: 0, beat: 0, sub: 0 }), (pos) => click(get(), pos), (c) => { if (c.level) sound(get(), c.level, c.time); });
+/** get() -> { groove, bpm, muted, volume, sound, countIn }. expect(lane, time) is told about each muted note. */
+export const createGroove = (get, expect) => createEngine(() => ({ bar: get().countIn ? -1 : 0, i: 0 }), (pos) => step(get().groove, get().bpm, pos), (c) => { const g = get(); if (c.count) sound(g, c.count, c.time); for (const [k, v] of Object.entries(c.hits)) if (g.muted.includes(k)) expect(k, c.time); else drum(k, v * g.volume, c.time); });
 
 let mic = null;
 export async function startMic(onPitch) {

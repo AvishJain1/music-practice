@@ -14,7 +14,10 @@ export const ICONS = {
   sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/>',
   book: '<path d="M12 6c-2-1.5-5-2-8-1.5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6zM12 6v13.5"/>',
+  shuffle: '<path d="M4 7h3c5 0 5 10 10 10h3l-2.5-2.5M20 17l-2.5 2.5M4 17h3c1.5 0 2.6-.9 3.4-2M13.6 9c.8-1.1 1.9-2 3.4-2h3l-2.5-2.5M20 7l-2.5 2.5"/>',
   square: '<rect x="4.5" y="5.5" width="15" height="13" rx="1.5"/>',
   line: '<path d="M5 19L19 5"/>',
   text: '<path d="M5 7V5h14v2M12 5v14M9.5 19h5"/>',
+  group: '<path d="M8 8h5v5H8zM12 12h5v5h-5z"/><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>',
+  drum: '<path d="M4 9c0-2 3.6-3.5 8-3.5S20 7 20 9s-3.6 3.5-8 3.5S4 11 4 9zM4 9v7c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5V9M8 12v7M16 12v7"/>',
 };

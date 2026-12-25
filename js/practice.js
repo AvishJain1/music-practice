@@ -4,11 +4,13 @@ import { uid, todayKey, addDays, startOfWeek, streak, diffDays } from './dates.j
 export const emptyState = () => ({
   v: 1, pieces: [], sessions: [], running: null,
   metro: { bpm: 96, beats: [2, 1, 1, 1], sub: 1, sound: 'wood', volume: 0.8, trainerOn: false, trainer: { from: 80, to: 120, step: 4, bars: 4 }, gapOn: false, gap: { play: 3, rest: 1 } },
+  groove: { id: 'rock', edits: {}, muted: [], countIn: true },
   settings: { theme: 'auto', goal: 30, a4: 440 },
 });
 export function migrate(s) {
   const e = emptyState();
   s.settings = { ...e.settings, ...s.settings };
+  s.groove = { ...e.groove, ...s.groove };
   s.metro = { ...e.metro, ...s.metro };
   return s;
 }

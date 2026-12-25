@@ -39,4 +39,7 @@ export function click(m, pos) {
   if (next.beat >= m.beats.length) next = { ...next, beat: 0, bar: pos.bar + 1 };
   return { now: { ...pos, beat, bpm, level: silent ? 0 : level, silent }, next };
 }
+/** Ways of grouping a bar, with an accent at the start of each group. */
+export const GROUPS = [['5/4', '3+2'], ['5/4', '2+3'], ['6/4', '3+3'], ['6/4', '2+2+2'], ['6/4', '4+2'], ['7/8', '2+2+3'], ['7/8', '3+2+2'], ['8/8', '3+3+2'], ['9/8', '2+2+2+3'], ['10/8', '3+3+2+2'], ['11/8', '3+3+3+2'], ['12/8', '3+3+3+3']];
+export const groupBeats = (g) => g.split('+').flatMap((n) => Array.from({ length: +n }, (_, i) => (i ? 1 : 2)));
 export const resizeBeats = (beats, n) => Array.from({ length: n }, (_, i) => beats[i] ?? 1);

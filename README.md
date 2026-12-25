@@ -22,11 +22,17 @@ Most practice setups are three apps: one that clicks, one that tunes, one that n
 
 **Metronome**
 - 20 to 320 bpm, up to 12 beats, with eighths, triplets and sixteenths
-- Press any beat to make it accented, normal or silent
+- Press any beat to make it accented, normal or silent, or pick a grouping such as 6/4 as 3+3 or 7/8 as 2+2+3
 - Tap tempo that ignores one late tap
 - Speed trainer: start slow and climb a few bpm every few bars
 - Silent bars: the click drops out so you can test your own time
 - Four sounds, and the screen stays awake while it runs
+
+**Grooves**
+- Twelve drum patterns, from straight rock to jazz swing, with odd bars: 5/4, 6/4, 6/8 and 7/8
+- Mute a drum and play that part yourself, on the keyboard or a pad. Ostinato tells you how early or late each note was
+- Press the squares to change a beat, or write your own
+- The current step lights up as it plays, with an optional bar of count-in
 
 **Tuner**
 - Reads any instrument or voice through the microphone, accurate to a few cents
@@ -44,8 +50,10 @@ Most practice setups are three apps: one that clicks, one that tunes, one that n
 ## Screenshots
 
 <img src="docs/screenshots/progress.png" width="420" alt="Practice minutes and sessions">
+<img src="docs/screenshots/grooves.png" width="420" alt="The groove trainer, with the snare left to you">
 <img src="docs/screenshots/dark.png" width="420" alt="Ostinato in dark theme">
 <img src="docs/screenshots/phone-practice.png" width="200" alt="Practice list on a phone">
+<img src="docs/screenshots/phone-grooves.png" width="200" alt="Grooves on a phone">
 <img src="docs/screenshots/phone-metronome.png" width="200" alt="Metronome on a phone">
 
 ## Keyboard shortcuts
@@ -56,12 +64,15 @@ Most practice setups are three apps: one that clicks, one that tunes, one that n
 | `T` | Tap the tempo |
 | `↑` `↓` | Change the tempo by 1 (hold `Shift` for 10) |
 
+In Grooves, `A` `S` `D` `F` play the muted kick, snare, hi-hat and ride.
+
 ## How it's built
 
 Plain HTML, CSS and JavaScript modules on top of Web Audio. No framework, build step or dependencies.
 
 ```
 js/rhythm.js     tempo, tapping, the sequence of clicks (pure logic, tested)
+js/grooves.js    drum patterns, stepping, marking your timing (tested)
 js/pitch.js      pitch detection and note names (tested)
 js/practice.js   pieces, sessions, suggestions, totals (tested)
 js/audio.js      sound output, microphone, reference tones
@@ -76,7 +87,7 @@ sw.js            offline cache
 
 ## Limits
 
-- Bluetooth headphones add a delay between the sound and the moving arm. The clicks themselves stay even.
+- Bluetooth headphones add a delay between the sound and the moving arm. The clicks themselves stay even. They also throw off the timing marks in Grooves, so use a cable or the speaker there.
 - Phones may stop the metronome when the screen locks.
 - Your log lives in this browser. Use **Settings → Back up** to keep a copy or move to another device.
 

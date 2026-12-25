@@ -2,10 +2,11 @@ import { $, $$, h, raw, render, icon, toast, sheet, download, pickFiles, applyTh
 import { createStore } from './store.js';
 import { chart } from './charts.js';
 import { todayKey, prettyDate, fromKey, diffDays, fmtClock, fmtMinutes, addDays } from './dates.js';
-import { clampBpm, tempoTerm, tapTempo, resizeBeats, MIN_BPM, MAX_BPM } from './rhythm.js';
+import { clampBpm, tempoTerm, tapTempo, resizeBeats, GROUPS, groupBeats, MIN_BPM, MAX_BPM } from './rhythm.js';
 import { noteOf, midiToFreq } from './pitch.js';
 import { emptyState, migrate, makePiece, addSession, pieceState, suggest, week, totals, tempoLine, forPiece, minutesOn, runSeconds } from './practice.js';
-import { createMetronome, startMic, stopMic, playTone, stopTone } from './audio.js';
+import { LANES, GROOVES, withEdits, setStep, createJudge } from './grooves.js';
+import { createMetronome, createGroove, drum, heardAt, startMic, stopMic, playTone, stopTone } from './audio.js';
 
 const first = !localStorage.getItem('ostinato.v1');
 const store = createStore({ key: 'ostinato.v1', empty: emptyState, migrate });
@@ -24,18 +25,22 @@ render(app, h`
     <input type="range" id="slide" min="${MIN_BPM}" max="${MAX_BPM}" aria-label="Tempo">
     <div class="beats" id="beats" role="group" aria-label="Beats. Press one to change its accent."></div>
     <div class="play"><button class="go" id="go"></button><button class="tap" id="tap">Tap</button></div>
-    <div class="opts"><label><span class="vh">Beats in a bar</span><select id="n">${Array.from({ length: 12 }, (_, i) => h`<option value="${i + 1}">${i + 1} ${i ? 'beats' : 'beat'}</option>`)}</select></label>
+    <div class="opts"><label><span class="vh">Beats in a bar</span><select id="n">${Array.from({ length: 12 }, (_, i) => h`<option value="${i + 1}">${i + 1} ${i ? 'beats' : 'beat'}</option>`)}<optgroup label="Grouped">${GROUPS.map(([m, g]) => h`<option value="${g}">${m} as ${g}</option>`)}</optgroup></select></label>
       <label><span class="vh">Notes per beat</span><select id="sub"><option value="1">Quarters</option><option value="2">Eighths</option><option value="3">Triplets</option><option value="4">Sixteenths</option></select></label>
       <button id="drill">Drills</button></div>
     <p class="trainer-line" id="tl" aria-live="polite"></p>
   </section>
   <div class="stage"><nav class="tabs" aria-label="Sections">
-    ${[['', 'Practice', 'book'], ['metronome', 'Metronome', 'metronome', 'only'], ['tuner', 'Tuner', 'fork'], ['progress', 'Progress', 'chart']].map(([p, t, i, c]) => h`<a href="#/${p}" data-tab="${p}" class="${c}">${icon(i)}<span>${t}</span></a>`)}
+    ${[['', 'Practice', 'book'], ['metronome', 'Metronome', 'metronome', 'only'], ['grooves', 'Grooves', 'drum'], ['tuner', 'Tuner', 'fork'], ['progress', 'Progress', 'chart']].map(([p, t, i, c]) => h`<a href="#/${p}" data-tab="${p}" class="${c}">${icon(i)}<span>${t}</span></a>`)}
     <button class="icon-btn" id="settings" aria-label="Settings" title="Settings">${icon('gear')}</button></nav><main id="main"></main></div>
   <div class="mini" id="mini"></div>`);
 
 /* ---------- Metronome ---------- */
 const metro = createMetronome(() => { const m = M(); return { ...m, trainer: m.trainerOn ? m.trainer : null, gap: m.gapOn ? m.gap : null }; });
+const judge = createJudge();
+const grooveNow = () => { const g = GROOVES.find((x) => x.id === S().groove.id) || GROOVES[0]; return withEdits(g, S().groove.edits[g.id]); };
+const drums = createGroove(() => ({ groove: grooveNow(), bpm: M().bpm, muted: S().groove.muted, volume: M().volume, sound: M().sound, countIn: S().groove.countIn }), (lane, time) => judge.expect(lane, time));
+const playing = () => metro.playing || drums.playing;
 let lock = null;
 let taps = [];
 
@@ -44,13 +49,13 @@ function drawRig() {
   if (document.activeElement !== $('#bpm')) $('#bpm').value = m.bpm;
   $('#slide').value = m.bpm;
   $('#term').textContent = tempoTerm(m.bpm);
-  $('#n').value = m.beats.length;
+  $('#n').value = GROUPS.find(([, g]) => String(groupBeats(g)) === String(m.beats))?.[1] || m.beats.length;
   $('#sub').value = m.sub;
   render($('#beats'), m.beats.map((b, i) => h`<button data-beat="${i}" class="b${b}" aria-label="Beat ${i + 1}: ${['silent', 'normal', 'accent'][b]}"><i></i></button>`));
-  render($('#go'), metro.playing ? h`${icon('stop')}Stop` : h`${icon('play')}Start`);
+  render($('#go'), playing() ? h`${icon('stop')}Stop` : h`${icon('play')}Start`);
   $('#drill').classList.toggle('on', m.trainerOn || m.gapOn);
   if (!metro.playing) $('#tl').textContent = [m.trainerOn ? `${m.trainer.from} to ${m.trainer.to}, ${m.trainer.step} every ${m.trainer.bars} bars` : '', m.gapOn ? `${m.gap.play} bars on, ${m.gap.rest} silent` : ''].filter(Boolean).join('. ');
-  render($('#mini'), h`<b><span class="num">${m.bpm}</span> bpm, ${tempoTerm(m.bpm)}</b><button data-toggle aria-label="${metro.playing ? 'Stop' : 'Start'} metronome">${icon(metro.playing ? 'stop' : 'play')}</button>`);
+  render($('#mini'), h`<b><span class="num">${m.bpm}</span> bpm, ${tempoTerm(m.bpm)}</b><button data-toggle aria-label="${playing() ? 'Stop' : 'Start'} metronome">${icon(playing() ? 'stop' : 'play')}</button>`);
 }
 function setBpm(b) {
   store.update((s) => { s.metro.bpm = clampBpm(b); });
@@ -59,9 +64,10 @@ function setBpm(b) {
   drawRig();
 }
 async function toggle() {
-  if (metro.playing) { metro.stop(); lock?.release(); lock = null; } else {
-    if (M().trainerOn) store.update((s) => { s.metro.bpm = s.metro.trainer.from; });
-    metro.start(); frame();
+  if (playing()) { metro.stop(); drums.stop(); lock?.release(); lock = null; } else {
+    const kit = view() === 'grooves'; judge.reset();
+    if (!kit && M().trainerOn) store.update((s) => { s.metro.bpm = s.metro.trainer.from; });
+    (kit ? drums : metro).start(); frame();
     try { lock = await navigator.wakeLock?.request('screen'); } catch { /* the screen may dim; the sound carries on */ }
   }
   drawRig();
@@ -69,16 +75,17 @@ async function toggle() {
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 function frame() {
   const arm = $('#arm');
-  if (!metro.playing) { arm.removeAttribute('transform'); $$('#beats .now').forEach((b) => b.classList.remove('now')); return; }
-  const c = metro.current();
+  if (!playing()) { $$('.steps .now').forEach((b) => b.classList.remove('now')); arm.removeAttribute('transform'); $$('#beats .now').forEach((b) => b.classList.remove('now')); return; }
+  const beating = metro.playing; const c = (beating ? metro : drums).current();
   if (c) {
-    const m = M();
-    $$('#beats button').forEach((b, i) => b.classList.toggle('now', i === c.beat && c.sub === 0 && c.since < 0.16));
+    const g = grooveNow(); const m = beating ? M() : { ...M(), sub: g.sub, beats: Array(g.beats), trainerOn: false, gapOn: false };
+    if (!beating) grooveFrame(c);
+    $$('#beats button').forEach((b, i) => b.classList.toggle('now', beating && i === c.beat && c.sub === 0 && c.since < 0.16));
     // The arm crosses the middle on each beat.
     const phase = (c.sub + Math.min(1, (c.since * c.bpm * m.sub) / 60)) / m.sub;
     const count = c.bar * m.beats.length + c.beat;
     if (!still.matches) arm.setAttribute('transform', `rotate(${Math.sin(phase * Math.PI) * 32 * (count % 2 ? -1 : 1)} 160 200)`);
-    if (M().trainerOn && c.bpm !== m.bpm) { store.update((s) => { s.metro.bpm = c.bpm; }); drawRig(); }
+    if (m.trainerOn && c.bpm !== m.bpm) { store.update((s) => { s.metro.bpm = c.bpm; }); drawRig(); }
     if (m.gapOn || m.trainerOn) { const text = c.silent ? `Bar ${c.bar + 1}: silent, keep counting` : `Bar ${c.bar + 1}`; if ($('#tl').textContent !== text) $('#tl').textContent = text; }
   }
   requestAnimationFrame(frame);
@@ -154,7 +161,7 @@ function finish() {
   const r = S().running;
   const sec = runSeconds(r);
   store.update((s) => { s.running.banked = sec; s.running.since = 0; });
-  if (metro.playing) toggle();
+  if (playing()) toggle();
   const p = S().pieces.find((x) => x.id === r.piece);
   const sh = sheet({ title: 'Finish practice', body: h`<form id="ff"><div class="two"><label class="field"><span>Minutes</span><input type="number" name="min" min="1" max="1440" value="${Math.max(1, Math.round(sec / 60))}" required></label><label class="field"><span>Tempo reached (bpm)</span><input type="number" name="bpm" min="0" max="${MAX_BPM}" value="${p ? M().bpm : ''}" placeholder="Optional"></label></div><label class="field"><span>Note for next time</span><textarea name="note" rows="2" maxlength="500" placeholder="Bars 9 to 12 still uneven"></textarea></label></form>`, foot: h`<button class="btn quiet push" type="button" data-x>Don't save</button><button class="btn primary" form="ff">Save</button>`, onClose: drawAll });
   $('[data-x]', sh.el).addEventListener('click', () => { store.update((s) => { s.running = null; }, 'Discard'); sh.close(); undoToast('Practice not saved'); });
@@ -225,6 +232,34 @@ async function listen() {
   }
 }
 
+/* ---------- Grooves ---------- */
+const KEYS = { hat: 'd', ride: 'f', snare: 's', kick: 'a' };
+function grooves() {
+  const g = grooveNow(); const s = S().groove; const base = GROOVES.find((x) => x.id === g.id); const mine = s.muted.filter((k) => g[k]);
+  render($('#main'), h`<h1 style="margin:22px 0 4px">Grooves</h1><p class="muted">Play along, or mute a drum and play it yourself.</p>
+    <div class="kits" role="group" aria-label="Grooves">${GROOVES.map((x) => h`<button data-groove="${x.id}" aria-pressed="${x.id === g.id}"><b>${x.name}</b><small>${x.meter}</small></button>`)}</div>
+    <div class="row wrap"><div class="grow"><h2 style="margin:0">${g.name}, ${g.meter}</h2><p class="muted">${g.about}</p></div>${M().bpm !== g.bpm ? h`<button class="btn small" data-gbpm="${g.bpm}">Usual tempo, ${g.bpm}</button>` : ''}${s.edits[g.id] && JSON.stringify(withEdits(base, s.edits[g.id])) !== JSON.stringify(base) ? h`<button class="btn small" data-greset>Undo my changes</button>` : ''}</div>
+    <div class="steps" style="--n:${g.beats * g.sub}">${Object.keys(LANES).filter((k) => g[k]).map((k) => h`<div class="lane ${s.muted.includes(k) ? 'mine' : ''}"><button class="nm" data-mute="${k}" aria-pressed="${s.muted.includes(k)}" title="${s.muted.includes(k) ? 'Let the app play it' : 'Mute it and play it yourself'}">${LANES[k]}<small>${s.muted.includes(k) ? 'You' : 'On'}</small></button>${[...g[k]].map((c, i) => h`<button class="st ${c === '.' ? '' : c === 'X' ? 'loud' : c === 'o' ? 'soft' : 'on'} ${i % g.sub ? '' : 'beat'}" data-lane="${k}" data-step="${i}" aria-label="${LANES[k]}, beat ${Math.floor(i / g.sub) + 1}, part ${(i % g.sub) + 1}: ${{ '.': 'rest', x: 'normal', X: 'accent', o: 'soft' }[c]}"></button>`)}</div>`)}</div>
+    <p class="muted">Press a square to change it: normal, accent, soft, rest.</p>
+    ${mine.length ? h`<div class="pads">${mine.map((k) => h`<button data-pad="${k}">${LANES[k]}<small>Key ${KEYS[k].toUpperCase()}</small></button>`)}</div><p class="score" id="score" aria-live="polite">${drums.playing ? 'Play along' : 'Press Start, then play your part on the pad or the keyboard.'}</p>` : ''}
+    <label class="row" style="margin-top:14px"><input type="checkbox" data-count ${s.countIn ? 'checked' : ''}>Count in one bar first</label>`);
+}
+let lit = -1;
+function grooveFrame(c) {
+  const at = c.bar < 0 ? -1 : c.i;
+  if (at !== lit) { lit = at; $$('.steps .now').forEach((b) => b.classList.remove('now')); if (at >= 0) $$(`.steps [data-step="${at}"]`).forEach((b) => b.classList.add('now')); const text = c.bar < 0 ? `Counting in: ${c.beat + 1}` : ''; if ($('#tl').textContent !== text) $('#tl').textContent = text; }
+  if (judge.sweep(heardAt(), S().groove.muted)) showScore();
+}
+function showScore(last) {
+  const el = $('#score'); if (!el) return; const r = judge.score(); if (!r.of) return; const lean = r.off > 8 ? `${r.off} ms late` : r.off < -8 ? `${-r.off} ms early` : 'right on the beat';
+  const now = !last ? '' : last.extra ? 'Not in this groove. ' : Math.abs(last.off) <= 15 ? 'Spot on. ' : `${Math.abs(last.off)} ms ${last.off > 0 ? 'late' : 'early'}. `;
+  el.textContent = `${now}${r.played} of the last ${r.of} notes, ${r.played ? `${lean} on average` : 'waiting for you'}`;
+}
+function playPad(k) {
+  drum(k, 0.8 * M().volume); const b = $(`[data-pad=${k}]`); b?.classList.add('hit'); setTimeout(() => b?.classList.remove('hit'), 90);
+  if (drums.playing) showScore(judge.hit(k, heardAt()));
+}
+
 /* ---------- Progress ---------- */
 let range = 14;
 function progress() {
@@ -237,7 +272,7 @@ function progress() {
 }
 function settingsSheet() {
   const s = S().settings;
-  const sh = sheet({ title: 'Settings', body: h`<div class="settings"><div class="setting"><b>Theme</b>${segmented('theme', s.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div><div class="setting"><b>Daily goal, minutes</b><input type="number" name="goal" min="5" max="600" step="5" value="${s.goal}" style="width:100px"></div><div class="setting"><div><b>Backup</b><p>Your practice log lives only in this browser.</p></div><div class="row"><button class="btn small" data-x="b">Back up</button><button class="btn small" data-x="r">Restore</button></div></div><div class="setting"><div><b>Keys</b><p>Space starts and stops the metronome, T taps the tempo, up and down arrows change it.</p></div></div></div>`, onClose: drawAll });
+  const sh = sheet({ title: 'Settings', body: h`<div class="settings"><div class="setting"><b>Theme</b>${segmented('theme', s.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div><div class="setting"><b>Daily goal, minutes</b><input type="number" name="goal" min="5" max="600" step="5" value="${s.goal}" style="width:100px"></div><div class="setting"><div><b>Backup</b><p>Your practice log lives only in this browser.</p></div><div class="row"><button class="btn small" data-x="b">Back up</button><button class="btn small" data-x="r">Restore</button></div></div><div class="setting"><div><b>Keys</b><p>Space starts and stops the metronome, T taps the tempo, up and down arrows change it. In Grooves, A, S, D and F play the muted kick, snare, hi-hat and ride.</p></div></div></div>`, onClose: drawAll });
   $('[name=goal]', sh.el).addEventListener('change', (e) => store.update((st) => { st.settings.goal = Math.min(600, Math.max(5, Math.round(+e.target.value) || 30)); }));
   sh.el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-seg]'); const x = e.target.closest('[data-x]')?.dataset.x;
@@ -264,7 +299,7 @@ const tap = () => { const r = tapTempo(taps, performance.now()); taps = r.taps; 
 $('#tap').addEventListener('pointerdown', tap);
 $('#tap').addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); tap(); } });
 $('#beats').addEventListener('click', (e) => { const b = e.target.closest('[data-beat]'); if (!b) return; const i = b.dataset.beat; store.update((s) => { s.metro.beats[i] = (s.metro.beats[i] + 1) % 3; }); drawRig(); $(`[data-beat="${i}"]`).focus(); });
-$('#n').addEventListener('change', (e) => { store.update((s) => { s.metro.beats = resizeBeats(s.metro.beats, +e.target.value); }); drawRig(); });
+$('#n').addEventListener('change', (e) => { const v = e.target.value; store.update((s) => { s.metro.beats = v.includes('+') ? groupBeats(v) : resizeBeats(s.metro.beats, +v); }); drawRig(); });
 $('#sub').addEventListener('change', (e) => { store.update((s) => { s.metro.sub = +e.target.value; }); drawRig(); });
 $('#drill').addEventListener('click', drillSheet);
 $('#settings').addEventListener('click', settingsSheet);
@@ -281,18 +316,26 @@ $('#main').addEventListener('click', (e) => {
   if (t.id === 'listen') listen();
   if (d.a) { store.update((s) => { s.settings.a4 = Math.min(466, Math.max(415, s.settings.a4 + +d.a)); }); if (tone) playTone(midiToFreq(tone, S().settings.a4)); tuner(); }
   if (d.tone) { if (listening) { stopMic(); listening = false; } if (tone === +d.tone) { stopTone(); tone = null; } else { tone = +d.tone; playTone(midiToFreq(tone, S().settings.a4)); } tuner(); }
+  if (d.groove) { store.update((s) => { s.groove.id = d.groove; s.groove.muted = []; }); judge.reset(); setBpm(grooveNow().bpm); if (drums.playing) { drums.stop(); drums.start(); } grooves(); }
+  if (d.gbpm) { setBpm(d.gbpm); grooves(); }
+  if (d.mute) { store.update((s) => { const m = s.groove.muted; s.groove.muted = m.includes(d.mute) ? m.filter((k) => k !== d.mute) : [...m, d.mute]; }); judge.reset(); grooves(); $(`[data-mute=${d.mute}]`).focus(); }
+  if (d.step) { const g = grooveNow(); store.update((s) => { s.groove.edits[g.id] = { ...s.groove.edits[g.id], [d.lane]: setStep(g[d.lane], +d.step) }; }); const y = $('.steps').scrollLeft; grooves(); $('.steps').scrollLeft = y; $(`[data-lane=${d.lane}][data-step="${d.step}"]`).focus({ preventScroll: true }); }
+  if ('greset' in d) { store.update((s) => { delete s.groove.edits[s.groove.id]; }, 'Reset groove'); grooves(); undoToast('Back to the original'); }
   if (d.seg === 'range') { range = +d.value; progress(); }
 });
+$('#main').addEventListener('pointerdown', (e) => { const p = e.target.closest('[data-pad]'); if (p) { e.preventDefault(); playPad(p.dataset.pad); } });
+$('#main').addEventListener('change', (e) => { if ('count' in e.target.dataset) store.update((s) => { s.groove.countIn = e.target.checked; }); });
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e)) return;
   if (e.key === ' ' && !e.target.closest?.('button, a')) { e.preventDefault(); toggle(); }
   if (e.key === 't' && !e.repeat) tap();
+  const pad = view() === 'grooves' && !e.repeat && Object.keys(KEYS).find((k) => KEYS[k] === e.key.toLowerCase() && S().groove.muted.includes(k)); if (pad) playPad(pad);
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setBpm(M().bpm + (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 10 : 1)); }
 });
 setInterval(() => { const r = S().running; if (r?.since && $('#clock')) $('#clock').textContent = fmtClock(runSeconds(r)); }, 500);
 
 const view = () => location.hash.split('/')[1] || '';
-const drawAll = () => { applyTheme(S().settings.theme); drawRig(); ({ tuner, progress }[view()] || practice)(); };
+const drawAll = () => { applyTheme(S().settings.theme); drawRig(); ({ tuner, progress, grooves }[view()] || practice)(); };
 function route() {
   const v = view();
   app.classList.toggle('at-metronome', v === 'metronome');
@@ -303,7 +346,7 @@ function route() {
 let resizing;
 addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (view() !== 'tuner') drawAll(); }, 150); });
 addEventListener('popstate', () => { scrollTo(0, 0); route(); });
-document.addEventListener('visibilitychange', async () => { if (!document.hidden && metro.playing) try { lock = await navigator.wakeLock?.request('screen'); } catch { /* fine without it */ } });
+document.addEventListener('visibilitychange', async () => { if (!document.hidden && playing()) try { lock = await navigator.wakeLock?.request('screen'); } catch { /* fine without it */ } });
 addEventListener('store:save-error', () => toast("This browser is out of space, so that wasn't saved."));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(S().settings.theme));
 route();
