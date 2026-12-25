@@ -66,6 +66,8 @@ Most practice setups are three apps: one that clicks, one that tunes, one that n
 
 In Grooves, `A` `S` `D` `F` play the muted kick, snare, hi-hat and ride.
 
+**Fill with example practice** on the first screen adds six weeks of made-up sessions, and one press takes them out again.
+
 ## How it's built
 
 Plain HTML, CSS and JavaScript modules on top of Web Audio. No framework, build step or dependencies.

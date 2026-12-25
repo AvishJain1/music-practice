@@ -79,3 +79,9 @@ test('the practice timer survives pausing', () => {
   assert.equal(runSeconds({ banked: 60, since: 0 }, 5e6), 60);
   assert.equal(runSeconds({ banked: 60, since: 1000 }, 31000), 90);
 });
+
+test('the example comes out cleanly, except a piece you practised yourself', async () => {
+  const { emptyState: fresh, addExample, dropExample, hasExample, addSession: add, makePiece: make } = await import('../js/practice.js'); const s = fresh(); s.pieces.push(make({ title: 'Mine' })); const before = structuredClone(s); addExample(s, '2026-06-30');
+  assert.ok(hasExample(s) && s.sessions.length > 25 && s.pieces.length === 4); assert.ok(s.sessions.every((x) => x.day < '2026-06-30' && x.min > 0)); const copy = structuredClone(s); dropExample(copy); assert.deepEqual(copy, before);
+  add(s, { piece: s.pieces[1].id, min: 5 }); dropExample(s); assert.equal(s.pieces.length, 2); assert.equal(s.sessions.length, 1); assert.ok(!hasExample(s));
+});

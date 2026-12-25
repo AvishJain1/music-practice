@@ -17,6 +17,19 @@ export function migrate(s) {
 export const makePiece = (p) => ({ id: uid(), title: '', by: '', target: 0, notes: '', done: false, ...p });
 export const addSession = (s, x) => { const e = { id: uid(), day: todayKey(), piece: null, min: 0, bpm: 0, note: '', ...x }; s.sessions.push(e); return e; };
 
+/** Six weeks of made-up practice on three made-up entries, all marked `sample`. */
+export function addExample(s, today = todayKey()) {
+  let r = 9; const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+  const list = [['Gymnopédie No. 1', 'Erik Satie', 66], ['Autumn Leaves, walking bass', 'Joseph Kosma', 140], ['Minuet in G', 'Christian Petzold', 110]].map(([title, by, target], i) => makePiece({ title, by, target, done: i === 2, sample: true })); s.pieces.push(...list);
+  for (let d = 41; d >= 1; d--) { if (rnd() < 0.2) continue; for (let k = rnd() < 0.4 ? 2 : 1; k; k--) { const p = list[Math.floor(rnd() * 3)]; addSession(s, { day: addDays(today, -d), piece: p.id, min: 8 + Math.floor(rnd() * 26), bpm: Math.round(p.target * (0.6 + 0.35 * (1 - d / 41) + rnd() * 0.04)), note: rnd() < 0.1 ? 'Bars 9 to 12 still uneven' : '', sample: true }); } }
+  s.sessions.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+}
+export const hasExample = (s) => s.pieces.some((p) => p.sample) || s.sessions.some((x) => x.sample);
+/** Takes the example out, but keeps an example piece you've since practised yourself. */
+export function dropExample(s) {
+  s.sessions = s.sessions.filter((x) => !x.sample); const used = new Set([...s.sessions.map((x) => x.piece), s.running?.piece]);
+  s.pieces = s.pieces.filter((p) => !p.sample || used.has(p.id)); s.pieces.forEach((p) => delete p.sample);
+}
 export const forPiece = (s, id) => s.sessions.filter((x) => x.piece === id);
 export const minutesOn = (s, day) => s.sessions.reduce((n, x) => n + (x.day === day ? x.min : 0), 0);
 export function pieceState(s, p, today = todayKey()) {

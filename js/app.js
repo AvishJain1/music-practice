@@ -4,7 +4,7 @@ import { chart } from './charts.js';
 import { todayKey, prettyDate, fromKey, diffDays, fmtClock, fmtMinutes, addDays } from './dates.js';
 import { clampBpm, tempoTerm, tapTempo, resizeBeats, GROUPS, groupBeats, MIN_BPM, MAX_BPM } from './rhythm.js';
 import { noteOf, midiToFreq } from './pitch.js';
-import { emptyState, migrate, makePiece, addSession, pieceState, suggest, week, totals, tempoLine, forPiece, minutesOn, runSeconds } from './practice.js';
+import { emptyState, migrate, makePiece, addSession, pieceState, suggest, week, totals, tempoLine, forPiece, minutesOn, runSeconds, addExample, hasExample, dropExample } from './practice.js';
 import { LANES, GROOVES, withEdits, setStep, createJudge } from './grooves.js';
 import { createMetronome, createGroove, drum, heardAt, startMic, stopMic, playTone, stopTone } from './audio.js';
 
@@ -136,6 +136,8 @@ function runningBar() {
   const p = S().pieces.find((x) => x.id === r.piece);
   return h`<section class="running" aria-label="Practice timer"><span class="clock" id="clock">${fmtClock(runSeconds(r))}</span><span class="grow">${p ? p.title : 'Free practice'}</span><button class="btn" data-run="pause">${r.since ? 'Pause' : 'Carry on'}</button><button class="btn solid" data-run="finish">Finish</button></section>`;
 }
+const eg = h`<div class="eg"><span class="grow">Example practice is mixed in with yours.</span><button class="btn small" data-eg="drop">Remove it</button></div>`;
+const egAdd = h`<button class="btn small" data-eg="add">Fill with example practice</button>`;
 function practice() {
   const s = S();
   const today = minutesOn(s, todayKey());
@@ -144,11 +146,11 @@ function practice() {
   const row = ({ p, st }) => h`<div class="piece"><button class="t" data-piece="${p.id}">${p.title}<small>${[p.by, p.done ? 'In repertoire' : ago(st.days)].filter(Boolean).join(', ')}</small></button>
     <div class="meter">${p.target ? h`<span class="num">${st.best ? `${st.best} of ${p.target} bpm` : `Aim: ${p.target} bpm`}</span><div><i style="width:${st.pct}%"></i></div>` : st.minutes ? fmtMinutes(st.minutes) : ''}</div>
     <button class="btn small" data-start="${p.id}" ${s.running ? 'disabled' : ''}>Practise</button></div>`;
-  render($('#main'), h`${runningBar()}<div class="lead"><div><h1>${today >= s.settings.goal ? 'Goal met today' : today ? `${s.settings.goal - today} minutes to go` : 'Ready to play?'}</h1><p class="muted">${today} of ${s.settings.goal} minutes today</p></div>${s.running ? '' : h`<button class="btn" data-start="">Free practice</button>`}</div>
+  render($('#main'), h`${runningBar()}${hasExample(s) ? eg : ''}<div class="lead"><div><h1>${today >= s.settings.goal ? 'Goal met today' : today ? `${s.settings.goal - today} minutes to go` : 'Ready to play?'}</h1><p class="muted">${today} of ${s.settings.goal} minutes today</p></div>${s.running ? '' : h`<button class="btn" data-start="">Free practice</button>`}</div>
     ${staff()}
     <div class="row"><h2 class="grow" style="margin:0 0 10px">What to practise</h2><button class="btn small" data-new>${icon('plus')}Add a piece</button></div>
     ${list.length ? h`<p class="muted" style="margin-bottom:10px">Longest left alone comes first.</p>${list.map(row)}` : h`<p class="muted">Add a piece, scale or exercise, and Ostinato will keep track of time and tempo.</p>`}
-    ${done.length ? h`<h2>In repertoire</h2>${done.map((p) => row({ p, st: pieceState(s, p) }))}` : ''}`);
+    ${done.length ? h`<h2>In repertoire</h2>${done.map((p) => row({ p, st: pieceState(s, p) }))}` : ''}${s.sessions.length ? '' : h`<p class="muted" style="margin-top:26px">Want to see it filled in? <span style="margin-left:6px">${egAdd}</span></p>`}`);
 }
 function start(id) {
   store.update((s) => { s.running = { piece: id || null, since: Date.now(), banked: 0 }; });
@@ -264,11 +266,11 @@ function playPad(k) {
 let range = 14;
 function progress() {
   const s = S(); const t = totals(s); const today = todayKey();
-  render($('#main'), h`<h1 style="margin:22px 0">Progress</h1><div class="panel facts"><div><b>${fmtMinutes(t.month)}</b><span>in the last 30 days</span></div><div><b>${t.days}</b><span>days practised of 30</span></div><div><b>${t.streak}</b><span>days in a row</span></div></div>
+  render($('#main'), h`${hasExample(s) ? eg : ''}<h1 style="margin:22px 0">Progress</h1><div class="panel facts"><div><b>${fmtMinutes(t.month)}</b><span>in the last 30 days</span></div><div><b>${t.days}</b><span>days practised of 30</span></div><div><b>${t.streak}</b><span>days in a row</span></div></div>
     <div class="row" style="margin-top:30px"><h2 class="grow" style="margin:0">Minutes a day</h2>${segmented('range', range, [[14, '2 weeks'], [30, '30 days'], [90, '90 days']])}</div><div class="panel" style="margin-top:12px" id="mc"></div>
     <h2>Every session</h2><div>${history(s.sessions)}</div>`);
   if (s.sessions.length) chart($('#mc'), { rows: Array.from({ length: range }, (_, i) => { const d = addDays(today, i - range + 1); return { label: range > 14 || innerWidth < 600 ? String(fromKey(d).getDate()) : fromKey(d).toLocaleDateString(undefined, { weekday: 'short' }), tip: prettyDate(d), value: minutesOn(s, d) }; }), label: `Minutes practised, last ${range} days`, whole: true, target: s.settings.goal, fmt: (v) => `${v}m` });
-  else render($('#mc'), h`<p class="muted">Finish a practice session and your days will build up here.</p>`);
+  else render($('#mc'), h`<p class="muted">Finish a practice session and your days will build up here.</p>${egAdd}`);
 }
 function settingsSheet() {
   const s = S().settings;
@@ -303,6 +305,7 @@ $('#n').addEventListener('change', (e) => { const v = e.target.value; store.upda
 $('#sub').addEventListener('change', (e) => { store.update((s) => { s.metro.sub = +e.target.value; }); drawRig(); });
 $('#drill').addEventListener('click', drillSheet);
 $('#settings').addEventListener('click', settingsSheet);
+$('#main').addEventListener('click', (e) => { const w = e.target.closest('[data-eg]')?.dataset.eg; if (!w) return; store.update((s) => (w === 'add' ? addExample : dropExample)(s), 'Example'); drawAll(); undoToast(w === 'add' ? 'Example practice added' : 'Example practice removed'); });
 $('#main').addEventListener('click', (e) => {
   const t = e.target.closest('button');
   if (!t) return;
