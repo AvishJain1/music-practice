@@ -1,4 +1,5 @@
 // Pieces and practice sessions. Pure logic, no DOM.
+import { emptyKit } from './ekit.js';
 import { uid, todayKey, addDays, startOfWeek, streak, diffDays } from './dates.js';
 
 export const emptyState = () => ({
@@ -8,13 +9,15 @@ export const emptyState = () => ({
   settings: { theme: 'auto', goal: 30, a4: 440 },
   // takes: what each score remembers of your runs. goes: the same for rudiments and drum exercises. own: music you added, as ABC.
   takes: {}, goes: {}, own: [], play: { mode: 'wait', other: false, faster: true }, drill: { faster: true, hear: true, lead: 'R', sound: true, run: 1, families: ['roll', 'diddle', 'flam', 'drag'] },
-  ear: { source: 'mic', mic: null, timing: 'normal', octave: true, pads: null, shift: { mic: 0, midi: 0, keys: 0 } },
+  ear: { source: 'mic', mic: null, timing: 'normal', octave: true, pads: null, shift: { mic: 0, midi: 0, keys: 0 }, kit: emptyKit() },
+  // How you like to play your own songs. The songs themselves are in songs.js, because recordings are too big for here.
+  song: { mode: 'wait', speed: 1, click: false, drums: false, sound: true, repeat: false },
 });
 export function migrate(s) {
   const e = emptyState();
   s.settings = { ...e.settings, ...s.settings };
   s.groove = { ...e.groove, ...s.groove };
-  s.metro = { ...e.metro, ...s.metro }; s.play = { ...e.play, ...s.play }; s.drill = { ...e.drill, ...s.drill }; s.ear = { ...e.ear, ...s.ear }; s.ear.shift = { ...e.ear.shift, ...s.ear.shift };
+  s.metro = { ...e.metro, ...s.metro }; s.play = { ...e.play, ...s.play }; s.drill = { ...e.drill, ...s.drill }; s.ear = { ...e.ear, ...s.ear }; s.ear.shift = { ...e.ear.shift, ...s.ear.shift }; s.ear.kit = { ...e.ear.kit, ...s.ear.kit }; s.song = { ...e.song, ...s.song };
   return s;
 }
 export const makePiece = (p) => ({ id: uid(), title: '', by: '', target: 0, notes: '', done: false, ...p });

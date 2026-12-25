@@ -27,8 +27,13 @@ export const hearing = () => !!mic;
 let access = null; let onMidi = null; const names = () => (access ? [...access.inputs.values()].filter((i) => i.state === 'connected').map((i) => i.name) : []);
 export const midiCan = () => 'requestMIDIAccess' in navigator;
 export const midiNames = names;
+export const midiOpen = () => !!access;
+/** The instruments plugged in now, as [{ id, name, maker }]. */
+export const midiInputs = () => (access ? [...access.inputs.values()].filter((i) => i.state === 'connected').map((i) => ({ id: i.id, name: i.name || 'MIDI instrument', maker: i.manufacturer || '' })) : []);
+/** True if the browser already lets this site use MIDI, so asking again won't show a question. */
+export const midiAllowed = async () => { try { return (await navigator.permissions.query({ name: 'midi' })).state === 'granted'; } catch { return false; } };
 export async function openMidi(changed = () => {}) {
-  if (!midiCan()) return []; access ||= await navigator.requestMIDIAccess(); const wire = () => { for (const i of access.inputs.values()) i.onmidimessage = (e) => { const m = readMidi(e.data); if (m && onMidi) onMidi({ ...m, part: padOf(m.midi), time: heardAt() - (performance.now() - e.timeStamp) / 1000, from: 'midi' }); }; }; wire(); access.onstatechange = () => { wire(); changed(names()); }; return names();
+  if (!midiCan()) return []; access ||= await navigator.requestMIDIAccess(); const wire = () => { for (const i of access.inputs.values()) i.onmidimessage = (e) => { const m = readMidi(e.data); if (m && onMidi) onMidi({ ...m, part: padOf(m.midi), input: i.id, inputName: i.name, time: heardAt() - (performance.now() - e.timeStamp) / 1000, from: 'midi' }); }; }; wire(); access.onstatechange = () => { wire(); changed(names()); }; return names();
 }
 export const hearMidi = (fn) => { onMidi = fn; };
 /** The time of a key press, on the same clock as everything else. */

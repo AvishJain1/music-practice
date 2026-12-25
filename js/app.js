@@ -9,10 +9,14 @@ import { LANES, GROOVES, withEdits, setStep, createJudge } from './grooves.js';
 import { createPlayer } from './play.js';
 import { createShelf, findMusic } from './shelf.js';
 import { createDrumroom, drumTabs } from './drumroom.js';
+import { createSongs } from './songs.js';
 import { createFree } from './free.js';
 import { inputSheet } from './inputs.js';
+import { kitSheet } from './kitsheet.js';
 import { LIBRARY } from './library.js';
 import { createMetronome, createGroove, drum, heardAt, startMic, stopMic, playTone, stopTone } from './audio.js';
+import { setupTour, tourRow } from './tour.js';
+import { TOUR } from './steps.js';
 
 const first = !localStorage.getItem('ostinato.v1');
 const store = createStore({ key: 'ostinato.v1', empty: emptyState, migrate });
@@ -49,9 +53,10 @@ const drums = createGroove(() => ({ groove: grooveNow(), bpm: M().bpm, muted: S(
 const playing = () => metro.playing || drums.playing;
 const kit = { S, store, go, metro, bpm: () => M().bpm, setBpm: (b) => setBpm(b), find: async (id) => { const m = await findMusic(S, id); return { ...m, practice: S().pieces.some((p) => p.score === id), ...(cameFrom ? { back: '#/' } : {}) }; }, keep: (m) => { store.update((s) => { s.pieces.push(makePiece({ title: m.title, by: m.by, target: m.target, score: m.id })); }); toast('Added to what you\'re practising'); }, ran: (m, r) => logRun(S().pieces.find((p) => p.score === m.id)?.id || null, m.title, r.sec, r.result.mode === 'time' && r.result.accuracy >= 80 ? r.bpm : 0), drummed: (d, sec) => logRun(null, d.name, sec, 0) };
 let cameFrom = false;
-const player = createPlayer(kit); const shelf = createShelf(kit); const room = createDrumroom(kit); const free = createFree(kit);
+const player = createPlayer(kit); const shelf = createShelf(kit); const room = createDrumroom(kit); const songs = createSongs(kit); const free = createFree(kit);
+const onSongs = () => location.hash.startsWith('#/drums/songs');
 /** The screen with its own Start and keys, if one is open. */
-const deep = () => ({ play: player, drums: location.hash.split('/')[2] && location.hash.split('/')[2] !== 'kit' ? room : null, free }[view()] || null);
+const deep = () => { const [, , at, id] = location.hash.split('/'); return { play: player, drums: onSongs() ? (id ? songs : null) : at && at !== 'kit' ? room : null, free }[view()] || null; };
 /** Playing counts as practice. Without the timer running, each run is added to today's entry for that piece. */
 function logRun(piece, title, sec, tempo) { if (S().running || sec < 5) return; store.update((s) => { const day = todayKey(); let e = s.sessions.find((x) => x.auto === title && x.day === day && x.piece === piece); if (!e) e = addSession(s, { piece, auto: title, sec: 0, }); e.sec += sec; e.min = Math.max(1, Math.round(e.sec / 60)); e.bpm = Math.max(e.bpm, tempo); }); }
 let lock = null;
@@ -300,12 +305,12 @@ function progress() {
 }
 function settingsSheet() {
   const s = S().settings;
-  const sh = sheet({ title: 'Settings', body: h`<div class="settings"><div class="setting"><b>Theme</b>${segmented('theme', s.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div><div class="setting"><b>Daily goal, minutes</b><input type="number" name="goal" min="5" max="600" step="5" value="${s.goal}" style="width:100px"></div><div class="setting"><div><b>Backup</b><p>Your practice log lives only in this browser.</p></div><div class="row"><button class="btn small" data-x="b">Back up</button><button class="btn small" data-x="r">Restore</button></div></div><div class="setting"><div><b>Listening</b><p>Microphone, MIDI instrument or computer keyboard, and how strict to be about timing.</p></div><button class="btn small" data-x="ear">Set up</button></div><div class="setting"><div><b>Keys</b><p>Space starts and stops the metronome, T taps the tempo, up and down arrows change it. In Drums, F is your right hand, J your left and Space the kick. In Grooves, A, S, D and F play the muted kick, snare, hi-hat and ride.</p></div></div></div>`, onClose: drawAll });
+  const sh = sheet({ title: 'Settings', body: h`<div class="settings">${tourRow}<div class="setting"><b>Theme</b>${segmented('theme', s.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div><div class="setting"><b>Daily goal, minutes</b><input type="number" name="goal" min="5" max="600" step="5" value="${s.goal}" style="width:100px"></div><div class="setting"><div><b>Backup</b><p>Your practice log lives only in this browser.</p></div><div class="row"><button class="btn small" data-x="b">Back up</button><button class="btn small" data-x="r">Restore</button></div></div><div class="setting"><div><b>Listening</b><p>Microphone, MIDI instrument or computer keyboard, and how strict to be about timing.</p></div><button class="btn small" data-x="ear">Set up</button></div><div class="setting"><div><b>Electronic drum kit</b><p>Connect one by USB, and teach Ostinato your pads.</p></div><button class="btn small" data-x="kit">Set up</button></div><div class="setting"><div><b>Keys</b><p>Space starts and stops the metronome, T taps the tempo, up and down arrows change it. In Drums, F is your right hand, J your left and Space the kick. In Grooves, A, S, D and F play the muted kick, snare, hi-hat and ride.</p></div></div></div>`, onClose: drawAll });
   $('[name=goal]', sh.el).addEventListener('change', (e) => store.update((st) => { st.settings.goal = Math.min(600, Math.max(5, Math.round(+e.target.value) || 30)); }));
   sh.el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-seg]'); const x = e.target.closest('[data-x]')?.dataset.x;
     if (b) { store.update((st) => { st.settings.theme = b.dataset.value; }); $$('[data-seg]', sh.el).forEach((k) => k.setAttribute('aria-pressed', k === b)); applyTheme(b.dataset.value); }
-    if (x === 'ear') { sh.close(); inputSheet(kit); }
+    if (x === 'ear') { sh.close(); inputSheet(kit); } if (x === 'kit') { sh.close(); kitSheet(kit, drawAll); }
     if (x === 'b') download(`ostinato-backup-${todayKey()}.json`, JSON.stringify(S()));
     if (x === 'r') { const [f] = await pickFiles('.json,application/json'); if (!f) return; try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.pieces) || !Array.isArray(d.sessions)) throw new Error(); store.replace(d); sh.close(); undoToast('Backup restored'); } catch { toast("That file isn't an Ostinato backup"); } }
   });
@@ -333,7 +338,7 @@ $('#sub').addEventListener('change', (e) => { store.update((s) => { s.metro.sub 
 $('#drill').addEventListener('click', drillSheet);
 $('#settings').addEventListener('click', settingsSheet);
 $('#main').addEventListener('click', (e) => { const w = e.target.closest('[data-eg]')?.dataset.eg; if (!w) return; store.update((s) => (w === 'add' ? addExample : dropExample)(s), 'Example'); drawAll(); undoToast(w === 'add' ? 'Example practice added' : 'Example practice removed'); });
-for (const type of ['click', 'change', 'input']) $('#main').addEventListener(type, (e) => { const v = view(); ({ library: shelf, play: player, drums: room, free }[v])?.[type]?.(e); });
+for (const type of ['click', 'change', 'input']) $('#main').addEventListener(type, (e) => { const v = view(); ({ library: shelf, play: player, drums: onSongs() ? songs : room, free }[v])?.[type]?.(e); });
 $('#main').addEventListener('pointerdown', (e) => deep()?.down?.(e));
 $('#main').addEventListener('click', (e) => {
   const t = e.target.closest('button');
@@ -368,10 +373,10 @@ document.addEventListener('keydown', (e) => {
 setInterval(() => { const r = S().running; if (r?.since && $('#clock')) $('#clock').textContent = fmtClock(runSeconds(r)); }, 500);
 
 const view = () => location.hash.split('/')[1] || '';
-const drums2 = () => { const id = location.hash.split('/')[2]; if (!id) room.list(); else if (id === 'kit') room.kit(); else if (id === 'random') room.random(); else room.open(id); };
+const drums2 = () => { const [, , id, song] = location.hash.split('/'); if (id === 'songs') { if (song) songs.open(song); else songs.list(); } else if (!id) room.list(); else if (id === 'kit') room.kit(); else if (id === 'random') room.random(); else room.open(id); };
 const drawAll = () => { applyTheme(S().settings.theme); drawRig(); ({ tuner, progress, grooves, library: shelf.draw, drums: drums2, free: free.draw, play: () => player.open(decodeURIComponent(location.hash.split('/')[2] || '')) }[view()] || practice)(); };
 function route() {
-  const v = view(); player.leave(); room.leave(); free.stop(); if (playing() && ['play', 'drums'].includes(v)) toggle();
+  const v = view(); player.leave(); room.leave(); songs.leave(); free.stop(); if (playing() && ['play', 'drums'].includes(v)) toggle();
   if (!['play', 'free'].includes(v)) cameFrom = false;
   app.classList.toggle('at-metronome', v === 'metronome');
   $$('[data-tab]').forEach((a) => (a.dataset.tab === ({ play: cameFrom ? '' : 'library', free: '', grooves: 'drums' }[v] ?? v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
@@ -379,10 +384,11 @@ function route() {
   drawAll();
 }
 let resizing;
-addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { const v = view(); if (v === 'play') player.resize(); else if (!['tuner', 'drums', 'free'].includes(v) && !isTyping({ target: document.activeElement })) drawAll(); }, 150); });
+addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { const v = view(); if (v === 'play') player.resize(); else if (onSongs()) songs.resize(); else if (!['tuner', 'drums', 'free'].includes(v) && !isTyping({ target: document.activeElement })) drawAll(); }, 150); });
 addEventListener('popstate', () => { scrollTo(0, 0); route(); });
 document.addEventListener('visibilitychange', async () => { if (!document.hidden && playing()) try { lock = await navigator.wakeLock?.request('screen'); } catch { /* fine without it */ } });
 addEventListener('store:save-error', () => toast("This browser is out of space, so that wasn't saved."));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(S().settings.theme));
 route();
+setupTour(TOUR);
 registerServiceWorker();

@@ -4,13 +4,13 @@
 
 # Ostinato
 
-**Practice that listens. Play a piece or a rudiment, and Ostinato marks every note.**
+**Practice that listens. Play a piece, a rudiment or your own songs, and Ostinato marks every note.**
 
 Free, works offline, installs to your home screen, and needs no account.
 
 [**Open Ostinato →**](https://avishjain1.github.io/music-practice/)
 
-<img src="docs/screenshots/player.png" width="760" alt="A run through Hänschen klein, with each note coloured, a timing chart and the worst bars">
+<img src="docs/screenshots/song-playing.png" width="760" alt="A song playing, with each pad marked as it's hit">
 
 </div>
 
@@ -47,7 +47,20 @@ Most practice apps log your time and leave the listening to you. Ostinato follow
 - A delay setting for Bluetooth, speakers and microphones, with a tap test that finds it. If a whole run is late by the same amount, Ostinato says so and marks it again without the delay
 - The tempo steps up when you're accurate and back down when you aren't
 - Timing and steadiness for each hand, and progress over time for each rudiment
-- 18 drum kit exercises by grade, and twelve grooves to play along with
+- 22 drum kit exercises by grade, and twelve grooves to play along with
+
+**Your own songs**
+- Drop in an MP3 or WAV, and Ostinato finds the drums, the tempo and the bars. A few seconds later it's a chart of falling notes for snare, kick and cymbals
+- **Wait for me** stops the song at each hit until you play it. **Keep time** plays the song and marks every hit against it. **Play it to me** lets you watch and listen first
+- Slow a song down to half speed without changing its pitch, practise a few bars at a time, or go straight to the bars that went worst
+- Shape the chart: how sensitive it is, the smallest gap between hits, snapping to 8ths, triplets or 16ths, which drums to play, the tempo and where the bars start
+- Songs stay on your device. Nothing is uploaded
+
+**Electronic drum kits**
+- Plug in by USB and press **Connect e-kit**. It's set up for the notes an Alesis Nitro Max sends, and listens on channel 10
+- Every pad you hit is marked while a song or an exercise plays, and a small lamp shows the last note that arrived
+- Teach it any other kit: press a pad's name, hit the pad, and it's remembered
+- Open, closed and pedal hi-hat have a note each. Exercises that mark an open hi-hat tell them apart, and the pedal by itself is never a mistake
 
 **Free practice**
 - Play anything and see it written down, with how even it was and which notes fall outside a key
@@ -58,9 +71,15 @@ Most practice apps log your time and leave the listening to you. Ostinato follow
 - Pieces with tempo goals, a practice timer, streaks, minutes a day and tempo over time
 - Light and dark themes
 
+
+New here? A guided tour starts the first time you open it, and lives in Settings after that.
+
 ## Screenshots
 
+<img src="docs/screenshots/player.png" width="420" alt="A run through Hänschen klein, with each note coloured, a timing chart and the worst bars">
 <img src="docs/screenshots/library.png" width="420" alt="The library at Grade 5">
+<img src="docs/screenshots/song.png" width="420" alt="The results, drum by drum">
+<img src="docs/screenshots/kit.png" width="420" alt="An electronic kit, with its pads and the last note it sent">
 <img src="docs/screenshots/drums.png" width="420" alt="Results for a paradiddle, hand by hand">
 <img src="docs/screenshots/rudiments.png" width="420" alt="The 40 rudiments with their stickings">
 <img src="docs/screenshots/random.png" width="420" alt="Ten random bars, marked in colour">
@@ -70,6 +89,7 @@ Most practice apps log your time and leave the listening to you. Ostinato follow
 <img src="docs/screenshots/grooves.png" width="420" alt="The groove trainer, with the snare left to you">
 <img src="docs/screenshots/dark.png" width="420" alt="Ostinato in dark theme">
 <img src="docs/screenshots/phone-player.png" width="200" alt="A minuet on a phone">
+<img src="docs/screenshots/phone-song.png" width="200" alt="A song on a phone">
 <img src="docs/screenshots/phone-drums.png" width="200" alt="A rudiment on a phone">
 <img src="docs/screenshots/phone-practice.png" width="200" alt="Practice list on a phone">
 <img src="docs/screenshots/phone-metronome.png" width="200" alt="Metronome on a phone">
@@ -80,7 +100,8 @@ Most practice apps log your time and leave the listening to you. Ostinato follow
 | --- | --- |
 | `Space` | Start or stop. While a drum exercise runs, it's the kick |
 | `Esc` | Stop a run |
-| `F` `J` | Right and left hand in Drums |
+| `F` `J` | Left and right hand in Drums |
+| `F` `Space` `J` | Snare, kick and cymbals in Your songs |
 | `A` to `K`, `W` `E` `T` `Y` `U` | Piano keys, when the keyboard is what Ostinato listens to. `Z` and `X` change octave |
 | `T` | Tap the tempo |
 | `↑` `↓` | Change the tempo by 1 (hold `Shift` for 10) |
@@ -99,6 +120,20 @@ Every piece in `library/` is in the public domain. The files are ABC, and each o
 - **Exercises** for piano and drum kit were written for Ostinato.
 - **Grades.** Pieces marked "on Trinity's list" are on the piano list updated in August 2026. Other grades are an estimate. Most set pieces are in copyright, so only their titles and composers appear. Ostinato isn't connected with Trinity College London.
 
+## How a song becomes a chart
+
+Everything happens in the browser, in a worker, at about a second for a two-minute song.
+
+1. The recording is decoded with Web Audio and split into nine frequency bands, from 35 Hz to 14 kHz.
+2. Every sudden jump in any band is a possible hit. For each one, 32 numbers describe how much each band jumped, how loud it is and how it rings.
+3. Three very small neural networks, one a drum, say how likely it is that the kick, the snare or a cymbal was hit. Their numbers are in `js/drumears.js` (10 KB).
+4. The tempo comes from how the hits repeat, and the beats follow a band that speeds up or slows down.
+5. Drum parts repeat, so a doubtful hit is checked against the same place in the bars around it.
+
+How well does it do? On 21 recordings of real drummers that it was never tuned on, it found 98% of the clear kicks, 96% of the clear snares and 98% of the clear cymbals, with 3 to 13 wrong hits for every 100 real ones. With a band mixed in as loud as the drums, the snare drops to 83%, with 11 wrong for every 100. Quiet ghost notes are often missed. The tempo, or half or double it, was right in 62 tests out of 63. Bar 1 was in the right place about three times in four. The sliders and the bar line buttons are there for the rest.
+
+The networks were tuned on performances from the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) by Google (CC BY 4.0), played through sampled kits. The recordings used for checking come from the same dataset. None of its audio is in this repository.
+
 ## How it's built
 
 HTML, CSS and JavaScript modules on top of Web Audio and Web MIDI, with no build step. The one library is [abcjs](https://github.com/paulrosen/abcjs) (MIT), kept in `vendor/`, which draws the notation.
@@ -106,13 +141,16 @@ HTML, CSS and JavaScript modules on top of Web Audio and Web MIDI, with no build
 ```
 js/ear.js         sound to notes and hits, MIDI messages, delay (tested)
 js/follow.js      matching what you play to the music, scoring, history (tested)
-js/drill.js       the same for sticking patterns (tested)
+js/drill.js       the same for sticking patterns and songs (tested)
+js/hearsong.js    a recording to a drum chart, slowing down (tested)
+js/ekit.js        which note is which pad on an electronic kit (tested)
 js/score.js       reads the notes, bars and repeats out of the music (tested)
 js/musicxml.js    MusicXML to ABC (tested)
 js/library.js     what's in the library, with library/*.abc
 js/rudiments.js   the 40 rudiments      js/kit.js  drum kit exercises
 js/runs.js        random bars and levels js/staff.js draws them
 js/play.js        the player            js/drumroom.js  the drum room
+js/songs.js       your own songs        js/kitsheet.js  connecting a kit
 js/shelf.js       the library screen    js/free.js  free practice
 js/listen.js      microphone and MIDI, calibration
 js/rhythm.js, grooves.js, pitch.js, practice.js   metronome, grooves, tuner, log
@@ -127,10 +165,13 @@ sw.js             offline cache, with all the music in it
 - The microphone hears one note at a time. When a chord is written, it listens for the top note. Use MIDI for two hands.
 - Very high notes and ringing pedal can be misheard. **Accept the right note in any octave** is on to start with, for that reason.
 - One pad can't tell your hands apart through a microphone, so there the hand comes from the sticking.
-- MIDI works in Chrome, Edge and Firefox, but not in Safari.
+- MIDI works in Chrome, Edge and Firefox, but not in Safari or any browser on an iPhone or iPad.
+- A song's chart is a good guess, not a transcription. Toms are charted with the snare, and open and closed hi-hats aren't told apart in recordings.
+- With a microphone, wear headphones while a song plays, or it hears the song's own drums. It can't tell drums apart either, so any strike counts for what's due.
+- Copy-protected files from streaming services can't be opened. MP3, WAV, FLAC and Ogg can, and M4A in most browsers.
 - Bluetooth headphones add a delay. Measure again after you change speakers or headphones, or use a cable.
 - Phones may stop the sound when the screen locks.
-- Your log and your own music live in this browser. Use **Settings → Back up** to keep a copy or move to another device.
+- Your log and your own music live in this browser. Use **Settings → Back up** to keep a copy or move to another device. The songs you add are too big for that file, so keep the originals.
 
 ## Run it locally
 

@@ -1,6 +1,6 @@
 // Offline support: cache the whole app on install and serve it from the cache.
 // Change VERSION whenever a file changes, so installed copies pick up the update.
-const VERSION = 'ostinato-4572d4e6';
+const VERSION = 'ostinato-db20821e';
 const PREFIX = 'ostinato-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
@@ -17,15 +17,21 @@ const SHELL = [
   'js/charts.js',
   'js/dates.js',
   'js/drill.js',
+  'js/drumears.js',
   'js/drumroom.js',
   'js/ear-worklet.js',
   'js/ear.js',
+  'js/ekit.js',
   'js/follow.js',
   'js/free.js',
   'js/grooves.js',
+  'js/hearsong.js',
+  'js/hearworker.js',
   'js/icons.js',
+  'js/idb.js',
   'js/inputs.js',
   'js/kit.js',
+  'js/kitsheet.js',
   'js/library.js',
   'js/listen.js',
   'js/musicxml.js',
@@ -38,9 +44,12 @@ const SHELL = [
   'js/scales.js',
   'js/score.js',
   'js/shelf.js',
+  'js/songs.js',
   'js/staff.js',
+  'js/steps.js',
   'js/store.js',
   'js/ticker.js',
+  'js/tour.js',
   'js/trinity.js',
   'js/ui.js',
   'library/amazing-grace-new-britain.abc',

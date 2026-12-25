@@ -39,7 +39,7 @@ export function drum(name, level, time = 0) {
   const env = (v, len) => { const g = ac.createGain(); g.gain.setValueAtTime(v * level, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); g.connect(ac.destination); return g; };
   const tone = (from, to, v, len, type = 'sine') => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len * 0.5); o.connect(env(v, len)); o.start(t); o.stop(t + len); };
   const hiss = (type, f, v, len) => { const n = ac.createBufferSource(); n.buffer = noise; const q = ac.createBiquadFilter(); q.type = type; q.frequency.value = f; n.connect(q).connect(env(v, len)); n.start(t, Math.random() * 0.5, len); };
-  if (name === 'kick') { tone(150, 46, 0.95, 0.26); tone(900, 200, 0.12, 0.02, 'triangle'); } else if (name === 'snare') { tone(230, 160, 0.35, 0.12, 'triangle'); hiss('highpass', 1600, 0.45, 0.16); } else if (name === 'hat') hiss('highpass', 7500, 0.28, 0.05); else { hiss('highpass', 6000, 0.14, 0.4); tone(5200, 5100, 0.05, 0.3, 'square'); }
+  if (name === 'kick') { tone(150, 46, 0.95, 0.26); tone(900, 200, 0.12, 0.02, 'triangle'); } else if (name === 'snare') { tone(230, 160, 0.35, 0.12, 'triangle'); hiss('highpass', 1600, 0.45, 0.16); } else if (name === 'hat') hiss('highpass', 7500, 0.28, 0.05); else if (name === 'open') hiss('highpass', 7000, 0.24, 0.28); else { hiss('highpass', 6000, 0.14, 0.4); tone(5200, 5100, 0.05, 0.3, 'square'); }
 }
 
 /** Sounds are queued a fraction ahead on the audio clock, so a busy page can't make them late. */
