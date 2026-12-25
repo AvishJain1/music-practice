@@ -1,0 +1,40 @@
+X:1
+T:Invention no. 4 in D minor, BWV 775
+C:J.S. Bach
+S:Bach-Gesellschaft; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription and with the Humdrum edition, with no differences.
+M:3/8
+L:1/8
+Q:3/8=58
+%%score {1 | 2}
+V:1 clef=treble
+V:2 clef=bass
+K:F
+V:1
+D/E/F/G/A/B/ | ^C/B/A/G/F/E/ | FAd | G^ce |
+d/e/f/g/a/b/ | ^c/b/a/g/f/e/ | f/d/e/f/g/a/ | B/a/g/f/e/d/ |
+e/c/d/e/f/g/ | A/g/f/e/d/c/ | d/e/f/d/e/f/ | Gzz |
+c/d/e/c/d/e/ | FzB- | BAG | c/B/A/G/F/E/ |
+F/G/G3/2F/ | Fcc | Pc3- | c3- |
+c3- | c/B/A/G/F/E/ | c/D/E/^F/G/A/ | B/A/G/F/E/D/ |
+B/C/D/E/F/G/ | A/=B/c/d/e/f/ | ^G/f/e/d/c/=B/ | c/=B/d/c/B/A/ |
+^G/A/G/^F/E/D/ | C/D/E/^F/^G/A/ | D/c/=B/A/^G/^F/ | E/^F/^G/A/=B/c/ |
+^F/e/d/c/=B/A/ | ^G/A/=B/c/d/e/ | A/f/e/d/c/=B/ | a/^g/^f/e/a- |
+a/d/=B3/2A/ | A3/2A/B/c/ | D^FA | B/G/A/B/c/d/ |
+E/d/c/B/A/G/ | Af/e/f | Gez | d/e/f/g/a/b/ |
+^c/b/a/g/f/e/ | fdG- | G/d/^c/e/A/c/ | d/=B/^c3/2d/ |
+d/c/B/A/G/F/ | B/^C/D/E/F/G/ | A/d/FE/D/ | !fermata!D3 |]
+V:2
+z3 | z3 | D,/E,/F,/G,/A,/B,/ | ^C,/B,/A,/G,/F,/E,/ |
+F,A,D | E,G,^C | D,DF, | G,A,B, |
+C,CE, | F,G,A, | B,/G,/A,/B,/C/D/ | E,/D/C/B,/A,/G,/ |
+A,/F,/G,/A,/B,/C/ | D,/C/B,/A,/G,/F,/ | E,/C,/D,/E,/F,/G,/ | A,,/G,/F,/E,/D,/C,/ |
+D,/B,,/C,C,, | F,,/G,,/A,,/B,,/C,/D,/ | E,,/D,/C,/B,,/A,,/G,,/ | A,,/B,,/C,/D,/E,/F,/ |
+G,,/F,/E,/D,/C,/B,,/ | A,,/B,,/C,/A,,/B,,/C,/ | ^F,,zz | G,,/A,,/B,,/G,,/A,,/B,,/ |
+E,,zz | F,,F,D, | =B,,^G,,E,, | A,,/^G,,/A,,/=B,,/C,/D,/ |
+PE,3- | E,3- | E,3- | E,3- |
+E,3- | E,ED | C=B,A, | DEF |
+DEE, | A,/A,,/B,,/C,/D,/_E,/ | ^F,,/_E,/D,/C,/B,,/A,,/ | G,,3/2G,,/A,,/B,,/ |
+C,,G,,C, | F,/G,/A,/=B,/^C/D/ | E,/D/^C/=B,/A,/G,/ | F,A,D |
+E,G,^C | D,/E,/F,/G,/A,/B,/ | ^C,/B,/A,/G,/F,/E,/ | F,/G,/A,A,, |
+B,,3/2C,/B,,/A,,/ | G,,/B,/A,/G,/F,/E,/ | F,/G,/A,A,, | !fermata!D,,3 |]

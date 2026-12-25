@@ -1,0 +1,20 @@
+X:1
+T:Engine room
+C:Ostinato exercise
+S:Original exercise written for Ostinato
+M:4/4
+L:1/8
+Q:1/4=88
+%%score {1 | 2}
+V:2 clef=bass
+K:Fm
+V:1
+F/A/c/A/ f/c/A/c/ F/A/c/A/ f/c/A/c/ | D/F/A/F/ d/A/F/A/ D/F/A/F/ d/A/F/A/ |
+B/d/f/d/ b/f/d/f/ B/d/f/d/ b/f/d/f/ | C/=E/G/E/ c/G/E/G/ C/E/G/E/ c/G/E/G/ |
+[Acf]4 [Bdf]4 | [Bdf]4 [Gc=e]4 |
+[Acf]2[Ge]2 [Fd]2[=Ec]2 | [FAcf]8 |]
+V:2
+F,4 A,4 | D,4 F,4 |
+B,,4 D,4 | C,4 C,,4 |
+F,/A,/C/A,/ F/C/A,/C/ B,,/F,/B,/F,/ D/B,/F,/B,/ | B,,/D,/F,/D,/ B,/F,/D,/F,/ C,/=E,/G,/E,/ C/G,/E,/G,/ |
+F,/A,/C/A,/ C,/_E,/G,/E,/ D,/F,/A,/F,/ C,/=E,/G,/B,/ | [F,,F,]8 |]

@@ -1,0 +1,66 @@
+X:1
+T:Gymnopédie no. 1
+C:Erik Satie
+S:Dover reprint of the first edition; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:3/4
+L:1/8
+Q:1/4=72
+%%score {(1 2) | (3 4)}
+V:1 clef=treble
+V:2 clef=treble
+V:3 clef=bass
+V:4 clef=bass
+K:D
+V:1
+|:z2 [B,DF]4 | z2 [A,CF]4 | z2 [B,DF]4 | z2 [A,CF]4 |
+z2 (f2 a2 | g2 f2 c2 | B2 c2 d2 | A6 |
+F6-) | F6- | F6- | F6 |
+z2 (f2 a2 | g2 f2 c2 | B2 c2 d2 | A6 |
+c6 | f6 | E6-) | E6- |
+E6 | (A2 B2 =c2 | e2 d2 B2 | d2 =c2 B2 |
+d6- | d4) (d2 | e2 =f2 g2 | a2 =c2 d2 |
+e2 d2 B2 | d6- | d4) d2 | [1 (g6 |
+f6 | B2 A2 B2 | c2 d2 e2 | c2 d2 e2 |
+F6 | [=CEA=c]6) | [DFAd]6 :| [2 (g6 |
+=f6 | B2 =c2 =f2 | e2 d2 =c2 | e2 d2 =c2 |
+=F6 | [=CEA=c]6 | [D=FAd]6) |]
+V:2
+|:x6 | x6 | x6 | x6 |
+z2 [B,DF]4 | z2 [A,CF]4 | z2 [B,DF]4 | z2 [A,CF]4 |
+z2 [B,DF]4 | z2 [A,CF]4 | z2 [B,DF]4 | z2 [A,CF]4 |
+z2 [B,DF]4 | z2 [A,CF]4 | z2 [B,DF]4 | z2 [A,CF]4 |
+z2 [A,CF]4 | z2 [B,DF]4 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | [1 z2 [B,EG]4 |
+z2 [A,CF]4 | z2 [B,DF]4 | z2 [CEA]4 | z2 [A,CFA]4 |
+z2 [A,D]2 [B,DG]2 | x6 | x6 :| [2 z2 [B,EG]4 |
+z2 [A,D=FA]4 | z2 [A,=C=F]4 | z2 [=CEA]4 | z2 [A,=C=FA]4 |
+z2 [A,D]2 [B,DG]2 | x6 | x6 |]
+V:3
+|:G,,6 | D,,6 | G,,6 | D,,6 |
+G,,6 | D,,6 | G,,6 | D,,6 |
+G,,6 | D,,6 | G,,6 | D,,6 |
+G,,6 | D,,6 | G,,6 | D,,6 |
+F,,6 | B,,,6 | z2 [G,B,]4 | z2 [B,DG]4 |
+z2 [=F,A,D]4 | z2 [A,=CE]4 | z2 [G,B,E]4 | z2 [D,G,B,E]4 |
+z2 [=C,E,A,D]4 | z2 [=C,F,A,D]4 | z2 [A,=C=F]4 | z2 [A,=CE]4 |
+z2 [D,G,B,E]4 | z2 [=C,E,A,D]4 | z2 [=C,F,A,D]4 | [1 E,,6 |
+F,,6 | B,,,6 | E,,6 | E,,6 |
+z2 B,,2 E,2 | [A,,G,]6 | [D,,A,,D,]6 :| [2 E,,6 |
+E,,6 | E,,6 | E,,6 | E,,6 |
+z2 B,,2 E,2 | [A,,G,]6 | [D,,A,,D,]6 |]
+V:4
+|:x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | E,,6 | E,,6 |
+D,,6 | A,,,6 | D,,6 | D,,6 |
+D,,6 | D,,6 | D,,6 | D,,6 |
+D,,6 | D,,6 | D,,6 | [1 x6 |
+x6 | x6 | x6 | x6 |
+E,,6 | x6 | x6 :| [2 x6 |
+x6 | x6 | x6 | x6 |
+E,,6 | x6 | x6 |]

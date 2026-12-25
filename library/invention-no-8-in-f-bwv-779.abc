@@ -1,0 +1,32 @@
+X:1
+T:Invention no. 8 in F, BWV 779
+C:J.S. Bach
+S:Bach-Gesellschaft; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription and with the Humdrum edition, with no differences.
+M:3/4
+L:1/8
+Q:1/4=92
+%%score {1 | 2}
+V:1 clef=treble
+V:2 clef=bass
+K:F
+V:1
+zF AF cF | fe/d/ c/d/c/B/ A/B/A/G/ | FA cA fc | a/c'/b/c'/ a/c'/b/c'/ a/c'/b/c'/ |
+f/a/g/a/ f/a/g/a/ f/a/g/a/ | d/f/e/f/ d/f/e/f/ d/f/e/f/ | =BG dB fd | g/a/g/f/ e/f/e/d/ c/d/c/B/ |
+Ad/c/ =B/c/B/A/ G/A/G/F/ | E/F/E/D/ Cc/=B/ cE | Fc Ec D=B | c2 z2 z2 |
+zc ec gc | c'=b/a/ g/a/g/f/ e/f/e/d/ | c/B/c/a/ c/a/B/a/ c/a/A/a/ | BG BG dG |
+gf/_e/ d/e/d/c/ B/c/B/A/ | GB dB gd | b^c bc bc | dA fd af |
+g/f/g/b/ c/b/d/b/ e/b/c/b/ | f/e/f/a/ =B/a/^c/a/ d/a/B/a/ | e/d/e/g/ A/g/=B/g/ ^c/g/A/g/ | fd Bd Gf |
+=ec Ac F_e | d/f/_e/f/ d/f/e/f/ d/f/e/f/ | B/d/c/d/ B/d/c/d/ B/d/c/d/ | G/B/A/B/ G/B/A/B/ G/B/A/B/ |
+EC GE BG | c/d/c/B/ A/B/A/G/ F/G/F/_E/ | DG/F/ E/F/E/D/ C/D/C/B,/ | A,/B,/A,/G,/ F,F/E/ FA, |
+B,F A,F G,E | [A,CF]2 z2 z2 |]
+V:2
+z6 | zF, A,F, CF, | FE/D/ C/D/C/B,/ A,/B,/A,/G,/ | F,A, CA, FC |
+[K:clef=treble]A/c/B/c/ A/c/B/c/ A/c/B/c/ | F/A/G/A/ F/A/G/A/ F/A/G/A/ | D/F/E/F/ D/F/E/F/ D/F/E/F/ | [K:clef=bass]=B,G, CG, EC |
+F/G/F/E/ D/E/D/C/ =B,/C/B,/A,/ | G,C/=B,/ A,/B,/A,/G,/ F,/G,/F,/E,/ | D,/E,/D,/C,/ G,/F,/E,/F,/ G,G,, | zC, E,C, G,C, |
+C=B,/A,/ G,/A,/G,/F,/ E,/F,/E,/D,/ | C,E, G,E, CG, | _E^F, EF, EF, | G,F,/_E,/ D,/E,/D,/C,/ B,,/C,/B,,/A,,/ |
+G,,G, B,G, DG, | GF/_E/ D/E/D/C/ B,/C/B,/A,/ | G,/F,/G,/E/ G,/E/F,/E/ G,/E/E,/E/ | F,/E,/F,/D/ F,/D/E,/D/ F,/D/D,/D/ |
+B,G, E,G, C,E, | A,F, D,F, =B,,D, | G,E, ^C,E, A,,C, | D,,/D,/C,/D,/ G,,/D,/A,,/D,/ B,,/D,/G,,/D,/ |
+C,,/C,/B,,/C,/ F,,/C,/G,,/C,/ A,,/C,/F,,/C,/ | B,,D, F,D, B,F, | D/F/_E/F/ D/F/E/F/ D/F/E/F/ | B,/D/C/D/ B,/D/C/D/ B,/D/C/D/ |
+G,/B,/A,/B,/ G,/B,/A,/B,/ G,/B,/A,/B,/ | E,C, F,C, A,F, | B,/C/B,/A,/ G,/A,/G,/F,/ E,/F,/E,/D,/ | C,F,/E,/ D,/E,/D,/C,/ B,,/C,/B,,/A,,/ |
+G,,/A,,/G,,/F,,/ C,/B,,/A,,/B,,/ C,C,, | F,,2 z2 z2 |]

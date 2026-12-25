@@ -9,10 +9,10 @@ export function noteOf(freq, a4 = 440) {
 }
 
 /** Frequency in Hz, or null if the sound is too quiet or has no clear pitch. */
-export function detectPitch(buf, rate, { min = 27, max = 2000 } = {}) {
+export function detectPitch(buf, rate, { min = 27, max = 2000, quiet = 0.008 } = {}) {
   let energy = 0;
   for (const v of buf) energy += v * v;
-  if (Math.sqrt(energy / buf.length) < 0.008) return null;
+  if (Math.sqrt(energy / buf.length) < quiet) return null;
   const n = buf.length;
   const maxLag = Math.min(Math.floor(n / 2), Math.ceil(rate / min));
   const minLag = Math.max(2, Math.floor(rate / max));

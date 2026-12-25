@@ -1,0 +1,16 @@
+X:1
+T:Creeping by half steps
+C:Ostinato exercise
+S:Original exercise written for Ostinato
+M:4/4
+L:1/8
+Q:1/4=84
+%%score {1 | 2}
+V:2 clef=bass
+K:Am
+V:1
+A^GA_B AGFE | E^DEF ED=CB, | C^CD^D EF^FG | ^G4 E4 |
+ABc^c d^def | e_edc BA^GB | A2c2 B2^G2 | A8 |]
+V:2
+A,4 C,4 | C,4 E,4 | A,4 C4 | E,^F,^G,A, B,C^CD |
+C4 B,4 | A,4 D,4 | E,4 E,,4 | A,,8 |]

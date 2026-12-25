@@ -1,0 +1,109 @@
+X:1
+T:Menuetto from the Sonata in G, op. 49 no. 2
+C:Ludwig van Beethoven
+S:Breitkopf & Härtel, 1862–65; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription and with Craig Sapp's edition, with no differences.
+M:3/4
+L:1/8
+Q:1/4=112
+%%score {1 | (2 3)}
+V:1 clef=treble
+V:2 clef=bass
+V:3 clef=bass
+K:G
+V:1
+(G3/2F/) | F4 (F3/2G/) | G4 (G3/2B/) | (d2- de dc) |
+(B2 G)z (G3/2F/) | F4 (F3/2G/) | G4 (G3/2B/) | (d3^c =cA) |
+G2 z2 B3/2B/ | (B2 c)z c3/2c/ | (c2 B)z B3/2B/ | (BA ^GA ^de) |
+(G2 F)z (g3/2f/) | f4 (f3/2g/) | g4 (g3/2b/) | (d'2- d'e' d'c') |
+(b2 g)z (g3/2f/) | f4 (f3/2g/) | g4 (g3/2b/) | d'2 (d'/^c'/d'/c'/ d'/=c'/b/a/) |
+g2 z2 [Bd]2 | [eg]2 z2 [df]2 | [ce]2 z2 [Bd]2 | [cd]2 [cd]2 [cd]2 |
+[Bd]2 z2 z2 | z/d/e/f/ g/a/b/^c'/ d'd' | z/d/e/f/ g/a/b/^c'/ d'd' | ba gf ed |
+{^c/}a3)(b/a/) .g(a/g/) | .f(g/f/) .e(f/e/) .d(e/d/) | ^c2 z(c d/c/B/c/) | d2 z(d e/d/^c/d/) |
+a3(b/a/) .g(a/g/) | .f(g/f/) .e(f/e/) .d(e/d/) | ^c2 z(c e/d/c/d/) | e3/2g/ d2 ^c2 |
+de/f/ g/a/b/^c'/ d'd' | (d'a) (af) (fd) | (d4 e3/2^c/) | de/f/ g/a/b/^c'/ d'd' |
+(3:2:3d'aa (3:2:3aff (3:2:3fdd | (d4 e3/2^c/) | d3/2(d/ ^c3/2d/ =c3/2d/) | (B3/2d/ B3/2d/ ^c3/2e/) |
+d3/2(d/ ^c3/2d/ =c3/2d/) | (B3/2d/ B3/2d/ ^c3/2e/) | d3/2(d/ ^c3/2d/ =c3/2d/) | (B3/2d/ A3/2d/) (G3/2F/) |
+F4 (F3/2G/) | G4 (G3/2B/) | (d2- de dc) | (B2 G)z (G3/2F/) |
+F4 (F3/2G/) | G4 (G3/2B/) | (d3^c =cA) | G2 z2 B3/2B/ |
+(B2 c)z c3/2c/ | (c2 B)z B3/2B/ | (BA ^GA ^de) | (G2 F)z (g3/2f/) |
+f4 (f3/2g/) | g4 (g3/2b/) | (d'2- d'e' d'c') | (b2 g)z (g3/2f/) |
+f4 (f3/2g/) | g4 (g3/2b/) | d'2 (d'/^c'/d'/c'/ d'/=c'/b/a/) | g2 z2 c3/2e/ |
+[K:C][eg]3[Ge] [Af][Fd] | [Ec]2 [Ec]G ce | [eg]3[Ge] [Af][Fd] | [Ec]2 z(c Bc) |
+(dB) G(d cd) | (ec) G(e de) | (fg ae fd) | (c2 B)G ce |
+[eg]3[Ge] [Af][Fd] | [Ec]2 [Ec]G ce | [eg]3[Ge] [Af][Fd] | [Ec]2 z(c Bc) |
+(dB) G(d cd) | (ec) G(e de) | (^fc) A(f ef) | (gd) Bg ab |
+c'b ag ^fe | dc BA G^F | [K:G]ED z2 z2 | z2 z2 G3/2F/ |
+F4 (F3/2G/) | G4 (G3/2B/) | (d2- de dc) | (B2 G)z (G3/2F/) |
+F4 (F3/2G/) | G4 (G3/2B/) | (d3^c =cA) | G2 z2 B3/2B/ |
+(B2 c)z c3/2c/ | (c2 B)z B3/2B/ | (BA ^GA ^de) | (G2 F)z (g3/2f/) |
+f4 (f3/2g/) | g4 (g3/2b/) | (d'2- d'e' d'c') | (b2 g)z (g3/2f/) |
+f4 (f3/2g/) | g4 (g3/2b/) | d'2 (d'/^c'/d'/c'/ d'/=c'/b/a/) | g2 z2 (g3/2=f/) |
+=f2 z2 (f3/2e/) | e2 z2 (e3/2d/) | d2 z2 (d3/2c/) | c2 z2 (c3/2A/) |
+(GF) d3G | (GF) d3B | zA/c/ zG/B/ zF/A/ | z/G/A/B/ c/d/e/f/ g/a/b/g/ |
+fd'2d' c'/b/a/g/ | f/d'/^c'/d'/ c'/d'/c'/d'/ =c'/b/a/g/ | ^d'/e'/d'/e'/ g2 b/a/g/a/ | g2 z2 [CF]2 |
+[B,G]2 z2 |]
+V:2
+[G,B,]D | [A,C]D D,D [A,C]D | [G,B,]D D,D [G,B,]D | [F,A,]D D,D [F,A,]D |
+[G,B,]D D,D [G,B,]D | [A,C]D D,D [A,C]D | [G,B,]D D,D [G,B,]D | z2 [D,C]2 [D,C]2 |
+[G,B,]2 G,,2 z2 | [K:clef=treble]([^DF]2 [EG])z z2 | ([EG]2 [DF])z z2 | [K:clef=bass]z2 C2 C2 |
+(B,2 A,)z z2 | [A,C]D D,D [A,C]D | [G,B,]D D,D [G,B,]D | [F,A,]D D,D [F,A,]D |
+[G,B,]D D,D [G,B,]D | [A,C]D D,D [A,C]D | [G,B,]D D,D [G,B,]D | z2 [D,C]2 [D,C]2 |
+[G,B,]2 G,,2 z2 | z/G,/A,/B,/ C/D/E/F/ GG | z/G,/A,/B,/ C/D/E/F/ GG | FE FD EF |
+[K:clef=treble]GD EF GA | [GB]2 z2 [FA]2 | [EG]2 z2 [DF]2 | z2 =G,2 ^G,2 |
+A,/^C/E/C/ A,/C/E/C/ A,/C/E/C/ | A,/D/F/D/ A,/D/F/D/ A,/D/F/D/ | A,/E/G/E/ A,/E/G/E/ A,/E/G/E/ | A,/D/F/D/ A,/D/F/D/ A,/D/F/D/ |
+A,/^C/E/C/ A,/C/E/C/ A,/C/E/C/ | A,/D/F/D/ A,/D/F/D/ A,/D/F/D/ | =A,/E/G/E/ ^A,/E/G/E/ B,/D/F/D/ | G,G [A,F]2 [A,E]2 |
+[DF]2 z2 z2 | z6 | z2 [A,F]2 [A,G]2 | [DF]2 z2 z2 |
+z6 | z2 [A,F]2 [A,G]2 | [DF]2 z2 [DF]2 | [DG]2 z2 [DE]2 |
+[DF]2 z2 [DF]2 | [DG]2 z2 [DE]2 | [DF]2 z2 z2 | z2 z2 [G,B,]D |
+[A,C]D D,D [A,C]D | [G,B,]D D,D [G,B,]D | [F,A,]D D,D [F,A,]D | [G,B,]D D,D [G,B,]D |
+[A,C]D D,D [A,C]D | [G,B,]D D,D [G,B,]D | z2 [D,C]2 [D,C]2 | [G,B,]2 G,,2 z2 |
+([^DF]2 [EG])z z2 | ([EG]2 [DF])z z2 | [K:clef=bass]z2 C2 C2 | (B,2 A,)z z2 |
+[A,C]D D,D [A,C]D | [G,B,]D D,D [G,B,]D | [F,A,]D D,D [F,A,]D | [G,B,]D D,D [G,B,]D |
+[A,C]D D,D [A,C]D | [G,B,]D D,D [G,B,]D | z2 [D,C]2 [D,C]2 | [G,B,]2 G,,2 z2 |
+[K:C]C,C C,C C,C | C,C C,C C,C | C,C C,C C,C | C,C C,z z2 |
+z2 [G,B,D]2 z2 | z2 [CE]2 z2 | z2 z(^C DF) | (E2 D)z z2 |
+C,C C,C C,C | C,C C,C C,C | C,C C,C C,C | C,C C,z z2 |
+z2 [G,B,D]2 z2 | z2 [CE]2 z2 | z2 [CD]2 z2 | z2 [B,D]2 z2 |
+z2 [^F,D]2 z2 | z6 | [K:G]z2 (^CD CD) | (CD CD) [G,B,]D |
+[A,C]D D,D [A,C]D | [G,B,]D D,D [G,B,]D | [F,A,]D D,D [F,A,]D | [G,B,]D D,D [G,B,]D |
+[A,C]D D,D [A,C]D | [G,B,]D D,D [G,B,]D | z2 [D,C]2 [D,C]2 | [G,B,]2 G,,2 z2 |
+[K:clef=treble]([^DF]2 [EG])z z2 | ([EG]2 [DF])z z2 | [K:clef=bass]z2 C2 C2 | (B,2 A,)z [G,B,]D |
+[A,C]D D,D [A,C]D | [G,B,]D D,D [G,B,]D | [F,A,]D D,D [F,A,]D | [G,B,]D D,D [G,B,]D |
+[A,C]D D,D [A,C]D | [G,B,]D D,D [G,B,]D | z2 [D,C]2 [D,C]2 | [G,B,]2 G,,2 z2 |
+B,G DG B,G | CE CE CE | ^G,E B,E G,E | A,E CE CE |
+[A,C]D [F,A,]D [G,B,]D | [A,C]D [F,A,]D [G,B,]D | C,2 D,2 D,2 | G,2 z2 z[GB] |
+[Ac]d [FA]d [GB]d | [Ac]d [FA]d [GB]d | C2 [DB]2 [Dc]2 | [GB]2 z2 [D,A,]2 |
+[G,,G,]2 z2 |]
+V:3
+x2 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | [K:clef=treble]x6 | x6 | [K:clef=bass]x6 |
+D,3x3 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+[K:clef=treble]x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | [K:clef=bass]x6 | D,3x3 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+[K:C]x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | G,3x3 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | [K:G]x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+[K:clef=treble]x6 | x6 | [K:clef=bass]x6 | D,3x3 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x4 |]

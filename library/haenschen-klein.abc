@@ -1,0 +1,17 @@
+X:1
+T:Hänschen klein
+C:Traditional, Germany
+S:Essen Folksong Collection, DVA A 78807. Melody traditional; left hand written for Ostinato
+N:Melody compared one note at a time with the collection
+M:4/4
+L:1/4
+Q:1/4=100
+%%score {1 | 2}
+V:2 clef=bass
+K:C
+V:1
+GEE2 | FDD2 | CDEF | GGG2 |
+GEE2 | FDD2 | CEGG | E2z2 |]
+V:2
+C,4 | G,,4 | C,4 | C,2G,,2 |
+C,4 | G,,4 | C,2G,,2 | C,2z2 |]

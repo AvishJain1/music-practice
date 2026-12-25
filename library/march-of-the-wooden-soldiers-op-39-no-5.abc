@@ -1,0 +1,38 @@
+X:1
+T:March of the Wooden Soldiers, op. 39 no. 5
+C:Pyotr Ilyich Tchaikovsky
+S:Schirmer, 1904; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:2/4
+L:1/8
+Q:1/4=116
+%%score {1 | 2}
+V:1 clef=treble
+V:2 clef=treble
+K:D
+V:1
+[Ad]z dz | (B3/2^A/ B)z/(c/ | [Ad])z dz | (B3/2^A/ B)z/c/ |
+[Ad]z [ce]z | fz [df]z | [eg]z/([df]/ [ce])z/([Bd]/ | [ce])z3 |
+[Ad]z dz | (B3/2^A/ B)z/(c/ | [Ad])z dz | (B3/2^A/ B)z/c/ |
+[Ad]z [ce]z | fz [df]z | [ce]z/([Bd]/ [Ac])z/([^GB]/ | A)z3 |
+[EA]z Az | (_B3/2A/ B)z/(^G/ | A)z Az | (_B3/2A/ B)z/(^G/ |
+A)z Bz | [^Gc]z [Ac]z | [Bd]z/(c/ B)z/(A/ | ^G)z3 |
+[EA]z Az | (_B3/2A/ B)z/(^G/ | A)z Az | (_B3/2A/ B)z/(^G/ |
+A)z Bz | [^Gc]z [Ac]z | [Bd]z/(c/ B)z/(c/ | A)z3 |
+[Ad]z dz | (B3/2^A/ B)z/(c/ | [Ad])z dz | (B3/2^A/ B)z/c/ |
+[Ad]z [ce]z | fz [df]z | [eg]z/([df]/ [ce])z/([Bd]/ | [ce])z3 |
+[Ad]z dz | (B3/2^A/ B)z/(c/ | d)z dz | (B3/2^A/ B)z/c/ |
+[Ad]z [ce]z | fz [df]z | ez/(^d/ e)z/(f/ | d)z3 |]
+V:2
+[DF]z3 | ([DG]3/2F/ G)z/(E/ | [DF])z3 | ([DG]3/2F/ G)z/(E/ |
+[DF])z Az | dz3 | [DA]z3 | .A.A/.A/ .A.A |
+[DF]z3 | ([DG]3/2F/ G)z/(E/ | [DF])z3 | ([DG]3/2F/ G)z/(E/ |
+[DF])z Az | dz Dz | (E4 | .A,).A,/.A,/ .A,.A, |
+[A,C]z3 | ([A,D=F]4 | [A,CE])z3 | ([A,D=F]4 |
+[A,CE])z [E^G]z | [C^E]z Fz | [B,F]z3 | Ez/(D/ C)z/B,/ |
+[A,C]z3 | ([A,D=F]4 | [A,CE])z3 | ([A,D=F]4 |
+[A,CE])z [E^G]z | [C^E]z Fz | [B,F]z [E^G]z | A,z/(A,/ B,)z/(C/ |
+[DF])z3 | ([DG]3/2F/ G)z/(E/ | [DF])z3 | ([DG]3/2F/ G)z/(E/ |
+[DF])z Az | dz3 | [DA]z3 | .A.A/.A/ .A.A |
+[DF]z3 | ([DG]3/2F/ G)z/(E/ | [DF])z3 | ([DG]3/2F/ G)z/(E/ |
+[DF])z Az | dz Bz | [GB]z [Ac]z | Dz3 |]

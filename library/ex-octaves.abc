@@ -1,0 +1,20 @@
+X:1
+T:Stepping in octaves
+C:Ostinato exercise
+S:Original exercise written for Ostinato
+M:4/4
+L:1/8
+Q:1/4=80
+%%score {1 | 2}
+V:2 clef=bass
+K:Gm
+V:1
+[Gg]2[Aa]2 [Bb]2[cc']2 | [dd']4 [Bb]4 |
+[cc']2[Bb]2 [Aa]2[Gg]2 | [^F^f]8 |
+[Gg]2[Bb]2 [Aa]2[cc']2 | [Bb]4 [Gg]4 |
+[Aa]2[Gg]2 [^F^f]2[Aa]2 | [Gg]8 |]
+V:2
+G,,D, G,D, B,D, G,D, | G,,D, G,D, B,D, G,D, |
+C,G, CG, E,G, CG, | D,A, DA, ^F,A, DA, |
+G,,D, G,D, D,A, DA, | G,,D, G,D, E,B, EB, |
+D,A, DA, ^F,A, DA, | [G,,D,G,]8 |]

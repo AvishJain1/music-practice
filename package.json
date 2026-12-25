@@ -2,7 +2,7 @@
   "name": "ostinato",
   "version": "1.0.0",
   "private": true,
-  "description": "A metronome, tuner and practice log in one place. Free, offline, no account.",
+  "description": "Practice that listens. Play a piece or a rudiment and see every note marked, with a metronome, tuner and log beside it. Free, offline, no account.",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",

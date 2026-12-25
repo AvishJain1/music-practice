@@ -1,0 +1,16 @@
+X:1
+T:Slow waltz in A minor
+C:Ostinato exercise
+S:Original exercise written for Ostinato
+M:3/4
+L:1/8
+Q:1/4=96
+%%score {1 | 2}
+V:2 clef=bass
+K:Am
+V:1
+e4d2 | c4B2 | A2B2c2 | B6 |
+c4B2 | A4F2 | E2^G2B2 | A6 |]
+V:2
+A,,2[E,A,]2[E,A,]2 | A,,2[E,A,]2[E,A,]2 | F,,2[C,F,]2[C,F,]2 | E,,2[B,,E,]2[B,,E,]2 |
+A,,2[E,A,]2[E,A,]2 | D,2[F,A,]2[F,A,]2 | E,2[^G,B,]2[G,B,]2 | A,,6 |]

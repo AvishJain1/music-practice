@@ -1,0 +1,16 @@
+X:1
+T:Leaning over the bar
+C:Ostinato exercise
+S:Original exercise written for Ostinato
+M:4/4
+L:1/8
+Q:1/4=92
+%%score {1 | 2}
+V:2 clef=bass
+K:Em
+V:1
+E2G3 B3- | B2A2 G2F2 | GA3 c3B- | B6 z2 |
+e3d- d2B2 | cB2A- A2G2 | F2A2 B2^D2 | E8 |]
+V:2
+E,2B,2 E,2B,2 | C,2A,2 D,2A,2 | A,,2E,2 A,,2E,2 | B,,2F,2 B,,2F,2 |
+E,2B,2 G,2B,2 | A,,2E,2 C,2E,2 | B,,2F,2 B,,2F,2 | E,8 |]

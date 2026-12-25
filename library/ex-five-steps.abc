@@ -1,0 +1,16 @@
+X:1
+T:Five steps
+C:Ostinato exercise
+S:Original exercise written for Ostinato
+M:4/4
+L:1/8
+Q:1/4=72
+%%score {1 | 2}
+V:2 clef=bass
+K:C
+V:1
+C2D2 E2F2 | G4 G4 | G2F2 E2D2 | C8 |
+E2D2 E2F2 | G4 E4 | F2E2 D2D2 | C8 |]
+V:2
+C,8 | C,8 | G,8 | C,8 |
+C,8 | C,8 | G,8 | C,8 |]

@@ -1,0 +1,16 @@
+X:1
+T:Two voices in sixths
+C:Ostinato exercise
+S:Original exercise written for Ostinato
+M:3/4
+L:1/8
+Q:1/4=88
+%%score {1 | 2}
+V:2 clef=bass
+K:Bb
+V:1
+[DB]2[Ec]2[Fd]2 | [Ge]4[Fd]2 | [Ec]2[DB]2[CA]2 | [DB]6 |
+[Fd]2[Ge]2[Af]2 | [Bg]4[Af]2 | [Ge]2[Ec]2[CA]2 | [DB]6 |]
+V:2
+B,,F, B,F, DB, | E,B, EB, B,,F, | F,A, CA, F,E, | B,,F, B,F, D,F, |
+B,,F, B,F, DB, | E,G, B,G, D,F, | C,G, F,A, F,,F, | B,,6 |]

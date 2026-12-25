@@ -1,0 +1,21 @@
+X:1
+T:Yankee Doodle
+C:Traditional, America
+S:American fife tunes, ABC by Jack Campin. Melody traditional; left hand written for Ostinato
+N:Melody compared one note at a time with the collection
+M:2/4
+L:1/8
+Q:1/4=96
+%%score {1 | 2}
+V:2 clef=bass
+K:D
+V:1
+d2 ef | df ec | d2 ef | d2 c2 |
+d2 ef | gf ed | cA Bc | d2 d2 |
+d2 BG | Bd =c2 | A3/2B/ AG | FG A2 |
+d2 BG | Bd =c2 | AB cA | d2 d2 |]
+V:2
+D,2A,2 | D,2A,2 | D,2A,2 | D,2A,,2 |
+D,2A,2 | G,2E,2 | A,2A,,2 | D,4 |
+G,2D,2 | G,2=C2 | D,2A,2 | D,2D,2 |
+G,2D,2 | G,2=C2 | A,2A,,2 | D,2D,2 |]

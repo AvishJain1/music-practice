@@ -6,11 +6,17 @@ import { clampBpm, tempoTerm, tapTempo, resizeBeats, GROUPS, groupBeats, MIN_BPM
 import { noteOf, midiToFreq } from './pitch.js';
 import { emptyState, migrate, makePiece, addSession, pieceState, suggest, week, totals, tempoLine, forPiece, minutesOn, runSeconds, addExample, hasExample, dropExample } from './practice.js';
 import { LANES, GROOVES, withEdits, setStep, createJudge } from './grooves.js';
+import { createPlayer } from './play.js';
+import { createShelf, findMusic } from './shelf.js';
+import { createDrumroom, drumTabs } from './drumroom.js';
+import { createFree } from './free.js';
+import { inputSheet } from './inputs.js';
+import { LIBRARY } from './library.js';
 import { createMetronome, createGroove, drum, heardAt, startMic, stopMic, playTone, stopTone } from './audio.js';
 
 const first = !localStorage.getItem('ostinato.v1');
 const store = createStore({ key: 'ostinato.v1', empty: emptyState, migrate });
-if (first) store.update((s) => { s.pieces = [makePiece({ title: 'Prelude in C, BWV 846', by: 'J.S. Bach', target: 72, notes: 'Keep the left hand quiet.' }), makePiece({ title: 'Major scales, two octaves', by: 'Warm-up', target: 120 })]; });
+if (first) store.update((s) => { s.pieces = [makePiece({ title: 'Prelude in C, BWV 846', by: 'J.S. Bach', target: 66, notes: 'Keep the left hand quiet.', score: 'prelude-in-c-bwv-846' }), makePiece({ title: 'C major scale, two octaves', by: 'Warm-up', target: 120, score: 'scale-C-major-2' })]; });
 const S = () => store.get();
 const M = () => S().metro;
 const app = $('#app');
@@ -31,7 +37,7 @@ render(app, h`
     <p class="trainer-line" id="tl" aria-live="polite"></p>
   </section>
   <div class="stage"><nav class="tabs" aria-label="Sections">
-    ${[['', 'Practice', 'book'], ['metronome', 'Metronome', 'metronome', 'only'], ['grooves', 'Grooves', 'drum'], ['tuner', 'Tuner', 'fork'], ['progress', 'Progress', 'chart']].map(([p, t, i, c]) => h`<a href="#/${p}" data-tab="${p}" class="${c}">${icon(i)}<span>${t}</span></a>`)}
+    ${[['', 'Practice', 'book'], ['metronome', 'Metronome', 'metronome', 'only'], ['library', 'Library', 'music'], ['drums', 'Drums', 'drum'], ['tuner', 'Tuner', 'fork'], ['progress', 'Progress', 'chart']].map(([p, t, i, c]) => h`<a href="#/${p}" data-tab="${p}" class="${c}">${icon(i)}<span>${t}</span></a>`)}
     <button class="icon-btn" id="settings" aria-label="Settings" title="Settings">${icon('gear')}</button></nav><main id="main"></main></div>
   <div class="mini" id="mini"></div>`);
 
@@ -41,6 +47,13 @@ const judge = createJudge();
 const grooveNow = () => { const g = GROOVES.find((x) => x.id === S().groove.id) || GROOVES[0]; return withEdits(g, S().groove.edits[g.id]); };
 const drums = createGroove(() => ({ groove: grooveNow(), bpm: M().bpm, muted: S().groove.muted, volume: M().volume, sound: M().sound, countIn: S().groove.countIn }), (lane, time) => judge.expect(lane, time));
 const playing = () => metro.playing || drums.playing;
+const kit = { S, store, go, metro, bpm: () => M().bpm, setBpm: (b) => setBpm(b), find: async (id) => { const m = await findMusic(S, id); return { ...m, practice: S().pieces.some((p) => p.score === id), ...(cameFrom ? { back: '#/' } : {}) }; }, keep: (m) => { store.update((s) => { s.pieces.push(makePiece({ title: m.title, by: m.by, target: m.target, score: m.id })); }); toast('Added to what you\'re practising'); }, ran: (m, r) => logRun(S().pieces.find((p) => p.score === m.id)?.id || null, m.title, r.sec, r.result.mode === 'time' && r.result.accuracy >= 80 ? r.bpm : 0), drummed: (d, sec) => logRun(null, d.name, sec, 0) };
+let cameFrom = false;
+const player = createPlayer(kit); const shelf = createShelf(kit); const room = createDrumroom(kit); const free = createFree(kit);
+/** The screen with its own Start and keys, if one is open. */
+const deep = () => ({ play: player, drums: location.hash.split('/')[2] && location.hash.split('/')[2] !== 'kit' ? room : null, free }[view()] || null);
+/** Playing counts as practice. Without the timer running, each run is added to today's entry for that piece. */
+function logRun(piece, title, sec, tempo) { if (S().running || sec < 5) return; store.update((s) => { const day = todayKey(); let e = s.sessions.find((x) => x.auto === title && x.day === day && x.piece === piece); if (!e) e = addSession(s, { piece, auto: title, sec: 0, }); e.sec += sec; e.min = Math.max(1, Math.round(e.sec / 60)); e.bpm = Math.max(e.bpm, tempo); }); }
 let lock = null;
 let taps = [];
 
@@ -61,9 +74,11 @@ function setBpm(b) {
   store.update((s) => { s.metro.bpm = clampBpm(b); });
   // Moving the tempo by hand takes over from the speed trainer.
   if (metro.playing && M().trainerOn) { store.update((s) => { s.metro.trainerOn = false; }); toast('Speed trainer off'); }
-  drawRig();
+  if (player.busy && view() === 'play') player.stop(); if (room.busy && !room.moving && view() === 'drums') room.stop();
+  drawRig(); player.tempo();
 }
 async function toggle() {
+  if (deep()?.toggle && !playing()) { deep().toggle(); return; }
   if (playing()) { metro.stop(); drums.stop(); lock?.release(); lock = null; } else {
     const kit = view() === 'grooves'; judge.reset();
     if (!kit && M().trainerOn) store.update((s) => { s.metro.bpm = s.metro.trainer.from; });
@@ -145,19 +160,28 @@ function practice() {
   const done = s.pieces.filter((p) => p.done);
   const row = ({ p, st }) => h`<div class="piece"><button class="t" data-piece="${p.id}">${p.title}<small>${[p.by, p.done ? 'In repertoire' : ago(st.days)].filter(Boolean).join(', ')}</small></button>
     <div class="meter">${p.target ? h`<span class="num">${st.best ? `${st.best} of ${p.target} bpm` : `Aim: ${p.target} bpm`}</span><div><i style="width:${st.pct}%"></i></div>` : st.minutes ? fmtMinutes(st.minutes) : ''}</div>
-    <button class="btn small" data-start="${p.id}" ${s.running ? 'disabled' : ''}>Practise</button></div>`;
-  render($('#main'), h`${runningBar()}${hasExample(s) ? eg : ''}<div class="lead"><div><h1>${today >= s.settings.goal ? 'Goal met today' : today ? `${s.settings.goal - today} minutes to go` : 'Ready to play?'}</h1><p class="muted">${today} of ${s.settings.goal} minutes today</p></div>${s.running ? '' : h`<button class="btn" data-start="">Free practice</button>`}</div>
+    <button class="btn small" data-start="${p.id}">Practise</button></div>`;
+  render($('#main'), h`${runningBar()}${hasExample(s) ? eg : ''}<div class="lead"><div><h1>${today >= s.settings.goal ? 'Goal met today' : today ? `${s.settings.goal - today} minutes to go` : 'Ready to play?'}</h1><p class="muted">${today} of ${s.settings.goal} minutes today</p></div><button class="btn" data-start="">${icon('mic')}Free practice</button></div>
     ${staff()}
     <div class="row"><h2 class="grow" style="margin:0 0 10px">What to practise</h2><button class="btn small" data-new>${icon('plus')}Add a piece</button></div>
     ${list.length ? h`<p class="muted" style="margin-bottom:10px">Longest left alone comes first.</p>${list.map(row)}` : h`<p class="muted">Add a piece, scale or exercise, and Ostinato will keep track of time and tempo.</p>`}
     ${done.length ? h`<h2>In repertoire</h2>${done.map((p) => row({ p, st: pieceState(s, p) }))}` : ''}${s.sessions.length ? '' : h`<p class="muted" style="margin-top:26px">Want to see it filled in? <span style="margin-left:6px">${egAdd}</span></p>`}`);
 }
+/** Practise opens the music if there is some. Otherwise it asks which music this is, or just keeps time. */
 function start(id) {
-  store.update((s) => { s.running = { piece: id || null, since: Date.now(), banked: 0 }; });
+  const p = S().pieces.find((x) => x.id === id); if (p && !p.score) { musicSheet(p); return; } begin(id); cameFrom = true; go(p ? `play/${p.score}` : 'free'); }
+function musicSheet(p) {
+  const words = p.title.toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter((w) => w.length > 3); const near = LIBRARY.map((x) => ({ x, n: words.filter((w) => x.title.toLowerCase().includes(w)).length })).filter((k) => k.n).sort((a, b) => b.n - a.n).slice(0, 4).map((k) => k.x);
+  const own = S().own.slice(-6); const pick = (x) => h`<button type="button" class="pick" data-score="${x.id}"><b>${x.title}</b><span class="muted">${x.by}</span></button>`;
+  const sh = sheet({ title: `Music for ${p.title}`, body: h`<p>Ostinato can follow you if it has the music.</p>${near.length || own.length ? h`<div class="picks">${near.map(pick)}${own.map(pick)}</div>` : ''}<div class="row wrap"><button class="btn small" type="button" data-m="add">${icon('plus')}Add the music</button><button class="btn small" type="button" data-m="free">${icon('mic')}Just listen to me</button></div>`, foot: h`<button class="btn quiet" type="button" data-m="time">Only keep time</button>` });
+  sh.el.addEventListener('click', (e) => { const b = e.target.closest('[data-score], [data-m]'); if (!b) return; const link = (id) => { store.update((s) => { s.pieces.find((x) => x.id === p.id).score = id; }); start(p.id); }; sh.close(); if (b.dataset.score) link(b.dataset.score); if (b.dataset.m === 'add') shelf.add(null, (o) => link(o.id)); if (b.dataset.m === 'time') begin(p.id); if (b.dataset.m === 'free') { begin(p.id); cameFrom = true; go('free'); } });
+}
+function begin(id) {
+  store.update((s) => { if (!s.running) s.running = { piece: id || null, since: Date.now(), banked: 0 }; });
   const p = S().pieces.find((x) => x.id === id);
   const best = p && pieceState(S(), p).best;
   if (best) setBpm(best);
-  practice(); scrollTo(0, 0);
+  if (!view()) practice(); scrollTo(0, 0);
 }
 function finish() {
   const r = S().running;
@@ -179,7 +203,7 @@ function finish() {
 }
 function pieceSheet(id) {
   const p = S().pieces.find((x) => x.id === id);
-  const sh = sheet({ title: p ? 'Piece' : 'Add a piece', className: p ? 'wide' : '', body: h`<form id="pf"><label class="field"><span>Title</span><input name="title" required maxlength="120" value="${p?.title}" autocomplete="off"></label><div class="two"><label class="field"><span>Composer or type</span><input name="by" maxlength="80" value="${p?.by}" autocomplete="off"></label><label class="field"><span>Tempo to reach (bpm)</span><input type="number" name="target" min="0" max="${MAX_BPM}" value="${p?.target || ''}" placeholder="Optional"></label></div><label class="field"><span>Notes</span><textarea name="notes" rows="2" maxlength="2000">${p?.notes}</textarea></label>${p ? h`<label class="row"><input type="checkbox" name="done" ${p.done ? 'checked' : ''}>Learned: move to repertoire</label>` : ''}</form>${p ? h`<div id="pc"></div><div>${history(forPiece(S(), id))}</div>` : ''}`,
+  const sh = sheet({ title: p ? 'Piece' : 'Add a piece', className: p ? 'wide' : '', body: h`<form id="pf"><label class="field"><span>Title</span><input name="title" required maxlength="120" value="${p?.title}" autocomplete="off"></label><div class="two"><label class="field"><span>Composer or type</span><input name="by" maxlength="80" value="${p?.by}" autocomplete="off"></label><label class="field"><span>Tempo to reach (bpm)</span><input type="number" name="target" min="0" max="${MAX_BPM}" value="${p?.target || ''}" placeholder="Optional"></label></div><label class="field"><span>Notes</span><textarea name="notes" rows="2" maxlength="2000">${p?.notes}</textarea></label>${p ? h`<label class="row"><input type="checkbox" name="done" ${p.done ? 'checked' : ''}>Learned: move to repertoire</label>` : ''}</form>${p ? h`<div class="row wrap">${p.score ? h`<button class="btn small" type="button" data-open>${icon('music')}Open the music</button>` : ''}<button class="btn small" type="button" data-music>${p.score ? 'Change the music' : 'Choose the music'}</button></div>` : ''}${p ? h`<div id="pc"></div><div>${pastSessions(forPiece(S(), id))}</div>` : ''}`,
     foot: h`${p ? h`<button class="btn quiet push" type="button" data-x>Delete piece</button>` : ''}<button class="btn primary" form="pf">${p ? 'Save' : 'Add piece'}</button>` });
   if (!p) $('[name=title]', sh.el).focus();
   const line = p ? tempoLine(S(), id) : [];
@@ -188,6 +212,8 @@ function pieceSheet(id) {
     render($('#pc', sh.el), h`<h3>Tempo</h3><div></div>`);
     chart($('#pc div', sh.el), { type: 'line', rows: line.map((x) => ({ at: diffDays(x.day, line[0].day) / span, label: fromKey(x.day).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), value: x.bpm })), label: 'Best tempo by day', target: p.target || null, whole: true, height: 170 });
   }
+  $('[data-open]', sh.el)?.addEventListener('click', () => { sh.close(); start(id); });
+  $('[data-music]', sh.el)?.addEventListener('click', () => { sh.close(); musicSheet(p); });
   $('[data-x]', sh.el)?.addEventListener('click', () => { store.update((s) => { s.pieces = s.pieces.filter((x) => x.id !== id); if (s.running?.piece === id) s.running.piece = null; }, 'Delete'); sh.close(); drawAll(); undoToast('Piece deleted. Its practice time is kept.'); });
   sh.el.addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (b) { dropSession(b.dataset.del); sh.close(); } });
   $('form', sh.el).addEventListener('submit', (e) => {
@@ -199,7 +225,7 @@ function pieceSheet(id) {
     sh.close(); drawAll();
   });
 }
-const history = (list) => (list.length ? [...list].reverse().slice(0, 60).map((x) => { const p = S().pieces.find((k) => k.id === x.piece); return h`<div class="logrow"><time class="muted">${prettyDate(x.day)}</time><span>${p ? p.title : 'Free practice'}</span><span class="num">${fmtMinutes(x.min)}${x.bpm ? `, ${x.bpm} bpm` : ''}</span><button type="button" class="icon-btn" data-del="${x.id}" aria-label="Delete this session">${icon('close')}</button>${x.note ? h`<p>${x.note}</p>` : ''}</div>`; }) : h`<p class="muted">No practice saved yet.</p>`);
+const pastSessions = (list) => (list.length ? [...list].reverse().slice(0, 60).map((x) => { const p = S().pieces.find((k) => k.id === x.piece); return h`<div class="logrow"><time class="muted">${prettyDate(x.day)}</time><span>${p ? p.title : x.auto || 'Free practice'}</span><span class="num">${fmtMinutes(x.min)}${x.bpm ? `, ${x.bpm} bpm` : ''}</span><button type="button" class="icon-btn" data-del="${x.id}" aria-label="Delete this session">${icon('close')}</button>${x.note ? h`<p>${x.note}</p>` : ''}</div>`; }) : h`<p class="muted">No practice saved yet.</p>`);
 function dropSession(id) { store.update((s) => { s.sessions = s.sessions.filter((x) => x.id !== id); }, 'Delete'); drawAll(); undoToast('Session deleted'); }
 
 /* ---------- Tuner ---------- */
@@ -238,7 +264,7 @@ async function listen() {
 const KEYS = { hat: 'd', ride: 'f', snare: 's', kick: 'a' };
 function grooves() {
   const g = grooveNow(); const s = S().groove; const base = GROOVES.find((x) => x.id === g.id); const mine = s.muted.filter((k) => g[k]);
-  render($('#main'), h`<h1 style="margin:22px 0 4px">Grooves</h1><p class="muted">Play along, or mute a drum and play it yourself.</p>
+  render($('#main'), h`${drumTabs('grooves')}<h1 style="margin:22px 0 4px">Grooves</h1><p class="muted">Play along, or mute a drum and play it yourself.</p>
     <div class="kits" role="group" aria-label="Grooves">${GROOVES.map((x) => h`<button data-groove="${x.id}" aria-pressed="${x.id === g.id}"><b>${x.name}</b><small>${x.meter}</small></button>`)}</div>
     <div class="row wrap"><div class="grow"><h2 style="margin:0">${g.name}, ${g.meter}</h2><p class="muted">${g.about}</p></div>${M().bpm !== g.bpm ? h`<button class="btn small" data-gbpm="${g.bpm}">Usual tempo, ${g.bpm}</button>` : ''}${s.edits[g.id] && JSON.stringify(withEdits(base, s.edits[g.id])) !== JSON.stringify(base) ? h`<button class="btn small" data-greset>Undo my changes</button>` : ''}</div>
     <div class="steps" style="--n:${g.beats * g.sub}">${Object.keys(LANES).filter((k) => g[k]).map((k) => h`<div class="lane ${s.muted.includes(k) ? 'mine' : ''}"><button class="nm" data-mute="${k}" aria-pressed="${s.muted.includes(k)}" title="${s.muted.includes(k) ? 'Let the app play it' : 'Mute it and play it yourself'}">${LANES[k]}<small>${s.muted.includes(k) ? 'You' : 'On'}</small></button>${[...g[k]].map((c, i) => h`<button class="st ${c === '.' ? '' : c === 'X' ? 'loud' : c === 'o' ? 'soft' : 'on'} ${i % g.sub ? '' : 'beat'}" data-lane="${k}" data-step="${i}" aria-label="${LANES[k]}, beat ${Math.floor(i / g.sub) + 1}, part ${(i % g.sub) + 1}: ${{ '.': 'rest', x: 'normal', X: 'accent', o: 'soft' }[c]}"></button>`)}</div>`)}</div>
@@ -268,17 +294,18 @@ function progress() {
   const s = S(); const t = totals(s); const today = todayKey();
   render($('#main'), h`${hasExample(s) ? eg : ''}<h1 style="margin:22px 0">Progress</h1><div class="panel facts"><div><b>${fmtMinutes(t.month)}</b><span>in the last 30 days</span></div><div><b>${t.days}</b><span>days practised of 30</span></div><div><b>${t.streak}</b><span>days in a row</span></div></div>
     <div class="row" style="margin-top:30px"><h2 class="grow" style="margin:0">Minutes a day</h2>${segmented('range', range, [[14, '2 weeks'], [30, '30 days'], [90, '90 days']])}</div><div class="panel" style="margin-top:12px" id="mc"></div>
-    <h2>Every session</h2><div>${history(s.sessions)}</div>`);
+    <h2>Every session</h2><div>${pastSessions(s.sessions)}</div>`);
   if (s.sessions.length) chart($('#mc'), { rows: Array.from({ length: range }, (_, i) => { const d = addDays(today, i - range + 1); return { label: range > 14 || innerWidth < 600 ? String(fromKey(d).getDate()) : fromKey(d).toLocaleDateString(undefined, { weekday: 'short' }), tip: prettyDate(d), value: minutesOn(s, d) }; }), label: `Minutes practised, last ${range} days`, whole: true, target: s.settings.goal, fmt: (v) => `${v}m` });
   else render($('#mc'), h`<p class="muted">Finish a practice session and your days will build up here.</p>${egAdd}`);
 }
 function settingsSheet() {
   const s = S().settings;
-  const sh = sheet({ title: 'Settings', body: h`<div class="settings"><div class="setting"><b>Theme</b>${segmented('theme', s.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div><div class="setting"><b>Daily goal, minutes</b><input type="number" name="goal" min="5" max="600" step="5" value="${s.goal}" style="width:100px"></div><div class="setting"><div><b>Backup</b><p>Your practice log lives only in this browser.</p></div><div class="row"><button class="btn small" data-x="b">Back up</button><button class="btn small" data-x="r">Restore</button></div></div><div class="setting"><div><b>Keys</b><p>Space starts and stops the metronome, T taps the tempo, up and down arrows change it. In Grooves, A, S, D and F play the muted kick, snare, hi-hat and ride.</p></div></div></div>`, onClose: drawAll });
+  const sh = sheet({ title: 'Settings', body: h`<div class="settings"><div class="setting"><b>Theme</b>${segmented('theme', s.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div><div class="setting"><b>Daily goal, minutes</b><input type="number" name="goal" min="5" max="600" step="5" value="${s.goal}" style="width:100px"></div><div class="setting"><div><b>Backup</b><p>Your practice log lives only in this browser.</p></div><div class="row"><button class="btn small" data-x="b">Back up</button><button class="btn small" data-x="r">Restore</button></div></div><div class="setting"><div><b>Listening</b><p>Microphone, MIDI instrument or computer keyboard, and how strict to be about timing.</p></div><button class="btn small" data-x="ear">Set up</button></div><div class="setting"><div><b>Keys</b><p>Space starts and stops the metronome, T taps the tempo, up and down arrows change it. In Drums, F is your right hand, J your left and Space the kick. In Grooves, A, S, D and F play the muted kick, snare, hi-hat and ride.</p></div></div></div>`, onClose: drawAll });
   $('[name=goal]', sh.el).addEventListener('change', (e) => store.update((st) => { st.settings.goal = Math.min(600, Math.max(5, Math.round(+e.target.value) || 30)); }));
   sh.el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-seg]'); const x = e.target.closest('[data-x]')?.dataset.x;
     if (b) { store.update((st) => { st.settings.theme = b.dataset.value; }); $$('[data-seg]', sh.el).forEach((k) => k.setAttribute('aria-pressed', k === b)); applyTheme(b.dataset.value); }
+    if (x === 'ear') { sh.close(); inputSheet(kit); }
     if (x === 'b') download(`ostinato-backup-${todayKey()}.json`, JSON.stringify(S()));
     if (x === 'r') { const [f] = await pickFiles('.json,application/json'); if (!f) return; try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.pieces) || !Array.isArray(d.sessions)) throw new Error(); store.replace(d); sh.close(); undoToast('Backup restored'); } catch { toast("That file isn't an Ostinato backup"); } }
   });
@@ -306,9 +333,11 @@ $('#sub').addEventListener('change', (e) => { store.update((s) => { s.metro.sub 
 $('#drill').addEventListener('click', drillSheet);
 $('#settings').addEventListener('click', settingsSheet);
 $('#main').addEventListener('click', (e) => { const w = e.target.closest('[data-eg]')?.dataset.eg; if (!w) return; store.update((s) => (w === 'add' ? addExample : dropExample)(s), 'Example'); drawAll(); undoToast(w === 'add' ? 'Example practice added' : 'Example practice removed'); });
+for (const type of ['click', 'change', 'input']) $('#main').addEventListener(type, (e) => { const v = view(); ({ library: shelf, play: player, drums: room, free }[v])?.[type]?.(e); });
+$('#main').addEventListener('pointerdown', (e) => deep()?.down?.(e));
 $('#main').addEventListener('click', (e) => {
   const t = e.target.closest('button');
-  if (!t) return;
+  if (!t || ['library', 'play', 'drums', 'free'].includes(view())) return;
   const d = t.dataset;
   if ('start' in d) start(d.start);
   if (d.piece) pieceSheet(d.piece);
@@ -329,7 +358,8 @@ $('#main').addEventListener('click', (e) => {
 $('#main').addEventListener('pointerdown', (e) => { const p = e.target.closest('[data-pad]'); if (p) { e.preventDefault(); playPad(p.dataset.pad); } });
 $('#main').addEventListener('change', (e) => { if ('count' in e.target.dataset) store.update((s) => { s.groove.countIn = e.target.checked; }); });
 document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || (isTyping(e) && !e.target.matches?.('[type=checkbox]')) || $('dialog[open]')) return;
+  if (deep()?.key?.(e)) { e.preventDefault(); return; }
   if (e.key === ' ' && !e.target.closest?.('button, a')) { e.preventDefault(); toggle(); }
   if (e.key === 't' && !e.repeat) tap();
   const pad = view() === 'grooves' && !e.repeat && Object.keys(KEYS).find((k) => KEYS[k] === e.key.toLowerCase() && S().groove.muted.includes(k)); if (pad) playPad(pad);
@@ -338,16 +368,18 @@ document.addEventListener('keydown', (e) => {
 setInterval(() => { const r = S().running; if (r?.since && $('#clock')) $('#clock').textContent = fmtClock(runSeconds(r)); }, 500);
 
 const view = () => location.hash.split('/')[1] || '';
-const drawAll = () => { applyTheme(S().settings.theme); drawRig(); ({ tuner, progress, grooves }[view()] || practice)(); };
+const drums2 = () => { const id = location.hash.split('/')[2]; if (!id) room.list(); else if (id === 'kit') room.kit(); else room.open(id); };
+const drawAll = () => { applyTheme(S().settings.theme); drawRig(); ({ tuner, progress, grooves, library: shelf.draw, drums: drums2, free: free.draw, play: () => player.open(decodeURIComponent(location.hash.split('/')[2] || '')) }[view()] || practice)(); };
 function route() {
-  const v = view();
+  const v = view(); player.leave(); room.leave(); free.stop(); if (playing() && ['play', 'drums'].includes(v)) toggle();
+  if (!['play', 'free'].includes(v)) cameFrom = false;
   app.classList.toggle('at-metronome', v === 'metronome');
-  $$('[data-tab]').forEach((a) => (a.dataset.tab === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  $$('[data-tab]').forEach((a) => (a.dataset.tab === ({ play: cameFrom ? '' : 'library', free: '', grooves: 'drums' }[v] ?? v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (v !== 'tuner') { if (listening) stopMic(); listening = false; if (tone) stopTone(); tone = null; }
   drawAll();
 }
 let resizing;
-addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (view() !== 'tuner') drawAll(); }, 150); });
+addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { const v = view(); if (v === 'play') player.resize(); else if (!['tuner', 'drums', 'free'].includes(v) && !isTyping({ target: document.activeElement })) drawAll(); }, 150); });
 addEventListener('popstate', () => { scrollTo(0, 0); route(); });
 document.addEventListener('visibilitychange', async () => { if (!document.hidden && playing()) try { lock = await navigator.wakeLock?.request('screen'); } catch { /* fine without it */ } });
 addEventListener('store:save-error', () => toast("This browser is out of space, so that wasn't saved."));

@@ -1,0 +1,38 @@
+X:1
+T:Theme from the Sonata in A, K 331
+C:W.A. Mozart
+S:Breitkopf & Härtel; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:6/8
+L:1/8
+Q:3/8=42
+%%score {(1 2) | (3 4)}
+V:1 clef=treble
+V:2 clef=treble
+V:3 clef=bass
+V:4 clef=bass
+K:A
+V:1
+|:(c3/2d/)c e2e | (B3/2c/)B d2d | A2A B2B | c2(e/d/) (c2B) |
+(c3/2d/)c e2e | (B3/2c/)B d2d | A2B c2[FBd] | [EAc]2[DEGB] [CEA]2z ::
+(e3/2f/)e f2f | {f/g/}(a3/2g/)f (fe).e | (ec).A (ed).B | (ec).A (c2B) |
+(c3/2d/)c e2e | (B3/2c/)B d2d | A2B c2[FBd] | [EAc]2[EGB] ([GB]2[Ac]) |
+[Ac]2[Gd] [Ae]2(f/g/4a/4 | A2)(c/B/) A2z :|
+V:2
+|:x6 | x6 | x6 | x2B (A2G) |
+x6 | x6 | x6 | x6 ::
+x6 | x6 | x6 | x3 (A2G) |
+x6 | x6 | x6 | x3 E3 |
+E2E E2x | x2G A2x :|
+V:3
+|:E2E E2E | E2E E2E | E2E E2E | E2z4 |
+E2E E2E | E2E E2E | E2E E2z | E,2E,, A,,2z ::
+(A,CE A,DF | A,DF A,CE) | [A,C]2z [G,D]2z | [A,C]2[F,^D] [E,E]3 |
+E2E E2E | E2E E2E | E2E E2z | E,2E,, A,,3 |
+[A,,A,]2[B,,B,] [C,C]2[D,D] | [E,C]2[E,D] [A,C]2z :|
+V:4
+|:(A,3/2B,/)A, C2C | (G,3/2A,/)G, B,2B, | F,2F, G,2G, | A,2D, E,3 |
+(A,3/2B,/)A, C2C | (G,3/2A,/)G, B,2B, | F,2G, A,2D, | x6 ::
+x6 | x6 | x6 | x6 |
+(A,3/2B,/)A, C2C | (G,3/2A,/)G, B,2B, | F,2G, A,2D, | x6 |
+x6 | x6 :|

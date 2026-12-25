@@ -1,0 +1,32 @@
+X:1
+T:Arabesque, op. 100 no. 2
+C:Friedrich Burgmüller
+S:Collection Litolff; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:2/4
+L:1/8
+Q:1/4=104
+%%score {1 | 2}
+V:1 clef=treble
+V:2 clef=bass
+K:C
+V:1
+z4 | z4 |: (A/B/c/B/ .A)z | (A/B/c/d/ .e)z |
+(d/e/f/g/ .a)z | (a/b/c'/d'/ .e')z | z.e (ef | .d)z !>!d2- |
+d(g de | [1 .c)z e2 :| [2 c2 .c'z |: (e3B |
+c3)(A | e3B | c3)(A | !>!a3e |
+f3(e) | dc BA | ^G2 e2 | (A/)B/c/B/ .A)z |
+(A/B/c/d/ .e)z | (d/e/f/g/ .a)z | (a/b/c'/d'/ .e')z | z.B (Bc |
+A2 e2- | e).B (Bc | [1 A4) :| [2 (A/B/c/B/ .A)z ||
+(d/e/f/g/ .a)z | (a/b/c'/b/ .a)z | (d'/e'/f'/g'/ .a')z | (E/D/C/B,/ .A,)z |
+!fermata![ca]4 |]
+V:2
+.[A,CE]2 .[A,CE]2 | .[A,CE]2 .[A,CE]2 |: [A,CE]2 [A,CE]2 | [A,CE]2 [A,CE]2 |
+[A,DF]2 [A,DF]2 | [A,CE]2 [A,CE]2 | [G,CE]2 [G,CE]2 | [G,B,F]2 [G,B,F]2 |
+[G,B,F]2 [G,B,F]2 | [1 [CE]z E2 :| [2 [CE]3z |: (^G,/A,/B,/A,/ .G,)z |
+(A,/B,/C/D/ .E)z | (^G,/A,/B,/A,/ .G,)z | (A,/B,/C/D/ .E)z | (^C/D/E/D/ .C)z |
+[K:clef=treble](D/E/F/G/ .A)(G | FE =D^D | ED CB, | [K:clef=bass][A,CE]2) [A,CE]2 |
+[A,CE]2 [A,CE]2 | [A,DF]2 [A,DF]2 | [A,CE]2 [A,CE]2 | [A,DE]2 [A,DE]2 |
+[A,CE]2 [A,CE]2 | [A,DE]2 [A,DE]2 | [1 [A,CE]2 [A,CE]2 :| [2 [A,CE]2 [A,CE]2 ||
+[A,DF]2 [A,DF]2 | [A,CE]2 [A,CE]2 | [A,DF]2 [A,DF]2 | (E,/D,/C,/B,,/ .A,,)z |
+!fermata![A,E]4 |]

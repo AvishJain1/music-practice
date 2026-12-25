@@ -1,0 +1,50 @@
+X:1
+T:Of Foreign Lands and Peoples, op. 15 no. 1
+C:Robert Schumann
+S:edition of 1900; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:2/4
+L:1/8
+Q:1/4=88
+%%score {(1 2) | (3 4 5)}
+V:1 clef=treble
+V:2 clef=treble
+V:3 clef=bass
+V:4 clef=bass
+V:5 clef=bass
+K:G
+V:1
+|:B2 g2 | f3/2e/ d2 | B2 g2 | f3/2e/ d2 |
+B2 g2 | e3/2d/ c2 | A2 d2 | B4 ::
+[GB]2 [Ac]2 | [FA]2 [GB]2 | [EG]2 [EA]2 | [^DF]2 [=DG]2 |
+E2 F2 | G3/2A/ !fermata!B3/2c/ | d2 g2 | f3/2e/ d2 |
+B2 g2 | f3/2e/ d2 | B2 g2 | e3/2d/ c2 |
+A2 d2 | B4 :|
+V:2
+|:(3:2:1x3/2(3:2:2x/G) (3:2:1x3/2(3:2:2x/G) | (3:2:1x3/2(3:2:2x/F (3:2:1x3/2(3:2:2x/A | (3:2:1x3/2(3:2:2x/G (3:2:1x3/2(3:2:2x/G | (3:2:1x3/2(3:2:2x/F (3:2:1x3/2(3:2:2x/A |
+(3:2:1x3/2(3:2:2x/G (3:2:1x3/2(3:2:2x/G | (3:2:1x3/2(3:2:2x/G (3:2:1x3/2(3:2:2x/G | (3:2:1x3/2(3:2:2x/G (3:2:1x3/2(3:2:2x/F | (3:2:1x3/2(3:2:2x/G (3:2:1x3/2(3:2:2x/G ::
+(3:2:1x3/2(3:2:2x/E (3:2:1x3/2(3:2:2x/E | (3:2:1x3/2(3:2:2x/D (3:2:1x3/2(3:2:2x/D | (3:2:1x3/2(3:2:2x/C (3:2:1x3/2(3:2:2x/C | (3:2:1x3/2(3:2:2x/B, (3:2:1x3/2(3:2:2x/B, |
+(3:2:1x3/2(3:2:2x/C (3:2:1x3/2(3:2:2x/D | (3:2:1x3/2(3:2:2x/D (3:2:1x3/2(3:2:2x/D | (3:2:1x3/2(3:2:2x/G (3:2:1x3/2(3:2:2x/G | (3:2:1x3/2(3:2:2x/F (3:2:1x3/2(3:2:2x/A |
+(3:2:1x3/2(3:2:2x/G (3:2:1x3/2(3:2:2x/G | (3:2:1x3/2(3:2:2x/F (3:2:1x3/2(3:2:2x/A | (3:2:1x3/2(3:2:2x/G (3:2:1x3/2(3:2:2x/G | (3:2:1x3/2(3:2:2x/G (3:2:1x3/2(3:2:2x/G |
+(3:2:1x3/2(3:2:2x/G (3:2:1x3/2(3:2:2x/F | (3:2:1x3/2(3:2:2x/G (3:2:1x3/2(3:2:2x/G :|
+V:3
+|:(3:2:3(=B,Dz (3:2:3(_B,Ez | (3:2:3A,Dz (3:2:3CDz | (3:2:3=B,Dz (3:2:3_B,Ez | (3:2:3A,Dz (3:2:3CDz |
+(3:2:3B,Dz (3:2:3G,Dz | (3:2:3G,Ez (3:2:3G,Cz | (3:2:3G,Cz (3:2:3F,Cz | (3:2:3D,B,z (3:2:3G,B,z ::
+(3:2:3E,B,z (3:2:3A,,A,z | (3:2:3D,A,z (3:2:3B,,G,z | (3:2:3C,G,z (3:2:3F,,F,z | (3:2:3B,,F,z (3:2:3G,,G,z |
+(3:2:3C,G,z (3:2:3D,A,z | (3:2:3B,,G,z (3:2:3G,,A,z | (3:2:3=B,Dz (3:2:3_B,Ez | (3:2:3A,Dz (3:2:3CDz |
+(3:2:3=B,Dz (3:2:3_B,Ez | (3:2:3A,Dz (3:2:3CDz | (3:2:3B,Dz (3:2:3G,Dz | (3:2:3G,Ez (3:2:3G,Cz |
+(3:2:3G,Cz (3:2:3F,Cz | (3:2:2zB,2- (3:2:3B,B,z :|
+V:4
+|:G,z ^C,z | D,z F,z | G,z ^C,z | D,z F,z |
+x2 G,2- | G,2 x2 | D,z D,z | G,,z G,z ::
+E,2 A,,2 | D,3/2C,/ B,,2 | C,2 F,,2 | B,,3/2A,,/ G,,2 |
+C,2 C,2 | D,4 | G,z ^C,z | D,z F,z |
+G,z ^C,z | D,z F,z | x2 G,2- | G,2 x2 |
+D,z D,z | (3:2:3D,B,x x2 :|
+V:5
+|:x4 | x4 | x4 | x4 |
+G,z B,,z | C,z E,z | x4 | x4 ::
+x4 | x4 | x4 | x4 |
+x4 | B,,3/2A,,/ G,,2 | x4 | x4 |
+x4 | x4 | G,z B,,z | C,z E,z |
+x4 | [G,,D,]4 :|

@@ -1,0 +1,54 @@
+X:1
+T:Old French Song, op. 39 no. 16
+C:Pyotr Ilyich Tchaikovsky
+S:Schirmer, 1904; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:2/4
+L:1/8
+Q:1/4=72
+%%score {(1 2) | (3 4)}
+V:1 clef=treble
+V:2 clef=treble
+V:3 clef=bass
+V:4 clef=bass
+K:Bb
+V:1
+(D | GA Bc | d3)(d | cd ec |
+d3)(d | cd ec | de/d/ cB | A7/2G/ |
+G3)(D | GA Bc | d3)(d | cd ec |
+d3)(d | cd ec | de/d/ cB | A7/2G/ |
+G4) | (G2 GA | B3)(B | c2) (c2 |
+A3)(A | d3d | ef/e/ dc | B2 AG |
+[^FA]3)(D | GA Bc | d3)(d | cd ec |
+d3)(d | cd ec | de/d/ cB | A7/2G/ |
+G4) |]
+V:2
+x | x4 | x4 | x4 |
+x4 | x4 | x4 | x4 |
+x4 | x4 | x4 | x4 |
+x4 | x4 | x4 | x4 |
+x4 | x4 | x4 | x4 |
+x4 | x4 | x4 | x4 |
+x4 | x4 | x4 | x4 |
+x4 | x4 | x4 | E2 D2 |
+B,4 |]
+V:3
+z | (B,C DC | B,4) | (E2 C2 |
+B,2) G,2 | E2 C2 | B,2 G,2 | C4 |
+B,2 z2 | (B,C DC | B,4) | (E2 C2 |
+B,2) G,2 | E2 C2 | B,2 G,2 | C4 |
+B,4 | .C,.G, .C.E | .G,,.G, .C.E | .C,.G, .C.E |
+.D,.A, .C.^F | ([G,B,]D G)z | ([CEG]4 | [DG]2) z2 |
+(D2 D,2) | (B,C DC | B,4) | (E2 C2 |
+B,2) G,2 | E2 C2 | B,2 G,2 | G,2 ^F,2 |
+D,4 |]
+V:4
+x | G,4- | G,2 G,2- | G,4- |
+G,2 G,2- | G,4- | G,2 G,2 | ^F,2 D,2 |
+G,2 .G,,2 | G,4- | G,2 G,2- | G,4- |
+G,2 G,2- | G,4- | G,2 G,2 | ^F,2 D,2 |
+G,4 | x4 | x4 | x4 |
+x4 | x4 | x4 | x4 |
+x4 | G,4- | G,2 G,2- | G,4- |
+G,2 G,2- | G,4- | G,2 G,2 | (C,2 D,2 |
+G,,4) |]

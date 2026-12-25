@@ -1,0 +1,16 @@
+X:1
+T:Running in D
+C:Ostinato exercise
+S:Original exercise written for Ostinato
+M:4/4
+L:1/8
+Q:1/4=96
+%%score {1 | 2}
+V:2 clef=bass
+K:D
+V:1
+DEFG ABcd | dcBA GFED | EFGA Bcde | edcB AGFE |
+FGAB cdef | gfed cBAG | FAdf edcA | d8 |]
+V:2
+D,4 F,4 | G,4 A,4 | A,4 G,4 | A,4 C,4 |
+D,4 A,4 | E,4 E,4 | A,4 A,,4 | D,8 |]

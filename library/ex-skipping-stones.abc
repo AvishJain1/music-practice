@@ -1,0 +1,16 @@
+X:1
+T:Skipping stones
+C:Ostinato exercise
+S:Original exercise written for Ostinato
+M:3/4
+L:1/8
+Q:1/4=92
+%%score {1 | 2}
+V:2 clef=bass
+K:G
+V:1
+G2B2d2 | B4G2 | A2c2e2 | c4A2 |
+B2d2B2 | c2B2A2 | G2A2F2 | G6 |]
+V:2
+G,6 | G,6 | A,6 | D,6 |
+G,6 | A,6 | D,6 | G,6 |]

@@ -1,0 +1,54 @@
+X:1
+T:Sonatina in C, op. 20 no. 1, first movement
+C:Friedrich Kuhlau
+S:Schott; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:4/4
+L:1/8
+Q:1/4=112
+%%score {1 | 2}
+V:1 clef=treble
+V:2 clef=treble
+K:C
+V:1
+|:c4 e4 | g4- gg gg | g2 c'2 e'3c' | (c'4 b2) zb |
+(d'4 f2) zf | (e4 g2) ze | ^cd fe da fd | cB dB G2 z2 |
+zG [ce]G [ce]G [ce]G | zG [ce]G [ce]G [ce]G | zG [df]G [df]G [df]G | zG [df]G [df]G [df]G |
+(3:2:3zGc (3:2:3_ecG (3:2:3ecG (3:2:3ecG | (3:2:3zGc (3:2:3_ecG (3:2:3ecG (3:2:3ecG | (3:2:3zAc (3:2:3dcA (3:2:3dcA (3:2:3dcA | (3:2:3zAc (3:2:3dcA (3:2:3dcA (3:2:3dcA |
+B2 b4 ag | ^fe ^de e2 =dc | BA ^GA Ac ed | (d4 B2) z2 |
+zb d'c' ba g^f | ^de ag ^fe =dc | ^AB ed ^cd =c=A | GA/B/ c/d/e/^f/ g/a/b/a/ g/f/e/d/ |
+^c/d/e/d/ =c/B/A/G/ ^FF FF | GA/B/ c/d/e/^f/ g/a/b/a/ g/f/e/d/ | ^c/d/e/d/ =c/B/A/G/ ^FF FF | GA/B/ c/d/e/^f/ g/B/c/d/ e/f/g/a/ |
+b/d/e/^f/ g/a/b/c'/ d'/g/a/b/ c'/d'/e'/^f'/ | (g'^f' =f'e' d'c' ba | =g^g ba =gf ed) :| (c2 B2) z2 (B2 |
+d2 c2) z2 (c2 | e2 d2) z2 (g2 | f2 e2) zG GG | (c2 B2) zB BB |
+(d2 c2) zc cc | (ed ^cd) g3f | _e[ce] [ce][ce] [ce][ce] [ce][ce] | [c_e][ce] [ce][ce] [ce][ce] [ce][ce] |
+[B-d-]4 [Bd][Bd] [Bd][Bd] | [c-_e-]4 [ce][ce] [ce][ce] | [B-d-]4 [Bd][Bd] [Bd][Bd] | [c-_e-]4 [ce][ce] [ce][ce] |
+[Bd]2 [c_e]2 [Bd]2 [ce]2 | d2 G/A/B/c/ d2 B/c/d/e/ | f2 g/a/b/c'/ d'2 b/c'/d'/e'/ | f'/e'/d'/c'/ b/c'/d'/e'/ f'/e'/d'/c'/ b/c'/d'/e'/ |
+f'/e'/d'/c'/ b/c'/d'/c'/ b/a/g/f/ e/d/c/B/ | c4 e4 | g4- gg gg | g2 c'2 e'3c' |
+(c'4 b2) zb | (d'4 f2) zf | (e4 g2) ze | ^cd fe da fd |
+cB dB G2 z2 | zG [ce]G [ce]G [ce]G | zG [ce]G [ce]G [ce]G | zG [df]G [df]G [df]G |
+zG [df]G [df]G [df]G | (3:2:3zGc (3:2:3_ecG (3:2:3ecG (3:2:3ecG | (3:2:3zGc (3:2:3_ecG (3:2:3ecG (3:2:3ecG | (3:2:3zGd (3:2:3fdG (3:2:3fdG (3:2:3fdG |
+(3:2:3zGd (3:2:3fdG (3:2:3fdG (3:2:3fdG | e2 e'4 d'c' | ba ^ga a2 =gf | ed ^cd df ag |
+(g4 e2) z2 | ze' g'f' e'd' c'b | ^ga d'c' ba =gf | ^de ag ^fg =f=d |
+cd/e/ f/g/a/b/ c'/d'/e'/d'/ c'/b/a/g/ | ^f/g/a/g/ =f/e/d/c/ BB BB | cd/e/ f/g/a/b/ c'/d'/e'/d'/ c'/b/a/g/ | ^f/g/a/g/ =f/e/d/c/ BB BB |
+cd/e/ f/g/a/b/ c'/e/f/g/ a/b/c'/d'/ | e'/g/a/b/ c'/d'/e'/f'/ g'/c'/d'/e'/ f'/g'/a'/b'/ | c''2 z2 [EGc]2 z2 | [K:clef=bass][E,G,C]2 z2 z4 |]
+V:2
+|:CG EG CG EG | CG EG CG EG | CG EG CG EG | DG FG DG FG |
+B,G DG B,G DG | CG EG CG EG | [FA]8 | G2 z2 zG,, A,,B,, |
+C,4 E,4 | G,8 | B,,4 D,4 | G,8 |
+[C,,C,]4 [_E,,_E,]4 | [G,,G,]8 | [^F,,^F,]4 [A,,A,]4 | [D,D]8 |
+G,D B,D G,D B,D | G,E CE G,E CE | ^F,D CD F,D CD | G,D B,D G,D B,D |
+G,8 | C8 | D4 D,4 | G,2 z2 z4 |
+z4 z[D,A,C] [D,A,C][D,A,C] | [G,B,]2 z2 z4 | z4 z[D,A,C] [D,A,C][D,A,C] | [G,B,]2 z2 z4 |
+[G,B,D]2 z2 [G,B,D]2 z2 | [G,B,D]2 z2 z4 | z8 :| G,F DF G,F DF |
+G,E CE G,E CE | G,D B,D G,D B,D | G,E CE G,E CE | G,F DF G,F DF |
+G,E CE G,E CE | G,D B,D G,D B,D | [_A,C]4 [_A,,A,]4 | [G,,G,]4 [^F,,^F,]4 |
+G,,A,,/B,,/ C,/D,/E,/^F,/ G,2 z2 | C,D,/_E,/ F,/G,/A,/B,/ C2 z2 | G,A,/B,/ C/D/E/^F/ G2 z2 | C,D,/_E,/ F,/G,/A,/B,/ C2 z2 |
+G,2 C,/D,/_E,/F,/ G,2 C,/D,/E,/F,/ | G,2 z2 [G,B,D]2 z2 | [G,B,D]2 z2 [G,B,D]2 z2 | [G,-B,-D-]8 |
+[G,B,D]2 z2 z4 | CG EG CG EG | CG EG CG EG | CG EG CG EG |
+DG FG DG FG | B,G DG B,G DG | CG EG CG EG | [FA]8 |
+G2 z2 zG,, A,,B,, | C,4 E,4 | G,8 | B,,4 D,4 |
+G,8 | [C,,C,]4 [_E,,_E,]4 | [G,,G,]8 | [B,,,B,,]4 [D,,D,]4 |
+[G,,G,]8 | CG EG CG EG | CA FA CA FA | B,G FG B,G FG |
+CG EG CG EG | C8 | F8 | G4 G,4 |
+C2 z2 z4 | z4 z[G,DF] [G,DF][G,DF] | [CE]2 z2 z4 | z4 z[G,DF] [G,DF][G,DF] |
+[CE]2 z2 z4 | [CEG]2 z2 [CEG]2 z2 | [CEG]2 z2 [C,C]2 z2 | [C,,C,]2 z2 z4 |]

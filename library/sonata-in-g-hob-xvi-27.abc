@@ -1,0 +1,88 @@
+X:1
+T:Sonata in G, Hob XVI:27, first movement
+C:Joseph Haydn
+S:Peters, 1880s; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:2/4
+L:1/8
+Q:1/4=120
+%%score {1 | 2}
+V:1 clef=treble
+V:2 clef=bass
+K:G
+V:1
+|:D | !turn!G3/2A/ !turn!B3/2c/ | dd dd | d(e/f/ a/g/f/e/ |
+d)d dd | d(e/f/ a/g/f/e/ | d)(g/b/ a/g/f/e/ | d2) Tc2 |
+d2 zG | PFE PDC | B,2 z(3:2:3E/F/E/ | D(3:2:3C/D/C/ B,(3:2:3A,/B,/A,/ |
+G,2 zD | (G/F/)(A/G/) (B/A/)(c/B/) | dd dd | d(e/f/ a/g/f/e/ |
+d)d dd | d(g =fd) | (^d2 e2-) | e(g ec) |
+(^c2 d2-) | db (a/4g3/4)(f/4e3/4) | d2 (PcB) | (B/c/^d/e/ =d/c/B/A/) |
+(G2 F)A | d2 (g/f/e/d/) | (d^c) zA | e2 (a/g/f/e/) |
+(ef) zA | (A/a/g/f/ e/d/^c/d/) | !wedge!B!wedge!^d !wedge!e!wedge!f | z/(g/f/e/ d/^c/B/c/) |
+!wedge!A!wedge!^c !wedge!d!wedge!e | z/(f/e/d/ ^c/B/A/B/) | !wedge!G!wedge!B !wedge!^c!wedge!d | z/(e/d/^c/ B/A/B/G/) |
+(Fd) (^ca) | (fd) (^cG) | (Fd) !wedge!^c!wedge!a | !wedge!f!wedge!d !wedge!^c!wedge!G |
+(Fd) (cA) | (^A2 B)(b/g/) | (a/f/)(g/e/) (f/d/)(e/^c/) | !wedge!d!wedge!d' !wedge!d'(!turn!d' |
+^c')!wedge!g !wedge!g(!turn!g | f)!wedge!c !wedge!c(!turn!c | B)(^a/b/ =a/g/f/e/ | d2) Te2 |
+d!wedge!d' !wedge!d'(!turn!d' | ^c')!wedge!g !wedge!g(!turn!g | f!wedge!c) !wedge!c(!turn!c | B)(^a/b/ =a/g/f/e/) |
+d2 Te2 | (f/d/)(d'/a/) (b/f/)(g/e/) | d2 Te2 | dz [^cg]z |
+[df]z [G^c]z | [Fd]2 z :| !wedge!D | !wedge!=F!wedge!A !wedge!d!wedge!=f |
+^G2 z!wedge!E | !wedge!^G!wedge!B !wedge!e!wedge!^g | a2 z!wedge!A | !wedge!c!wedge!e !wedge!a!wedge!c' |
+^d2 z!wedge!a | !wedge!f!wedge!^d !wedge!B!wedge!A | G2 z!wedge!E | !wedge!G!wedge!B !wedge!e!wedge!g |
+f2 z!wedge!F | !wedge!A!wedge!^d !wedge!f!wedge!a | g2 z!wedge!E | !wedge!G!wedge!B !wedge!e!wedge!g |
+^A2 zg | !turn!fe ^de | ^dc' !turn!ba | ^g=f !turn!ed |
+^c_b !turn!ag | fa d'f | gb d'g | fa d'f |
+g_b d'd | _ed' c'e | dc' _bd | c_b ac |
+_Bg Aa | G_b Pag | fa (c'/a/f/d/) | [Ac](B/c/ d/c/B/A/) |
+(G/F/)(A/G/) (B/A/)(c/B/) | dd dd | d(e/f/ a/g/f/e/ | d)d dd |
+d(e/f/ a/g/f/e/ | d)(g/b/ a/g/f/e/ | d2) Tc2 | (cB) zG |
+PFE PDC | B,2 z(3:2:3E/F/E/ | (3:2:3D/E/D/(3:2:3C/D/C/ (3:2:3B,/C/B,/(3:2:3A,/B,/A,/ | !wedge!^G,!wedge!B, !wedge!D!wedge!^G |
+!wedge!B!wedge!d (b3/2d/) | (d/c/B/A/) !wedge!A!wedge!A | [ca]3A | (c/B/A/G/) !wedge!G!wedge!d |
+(d/c/B/c/) !wedge!A!wedge!c | (c/B/A/G/) !wedge!G!wedge!g | (f/e/d/c/ B/A/c/A/) | (G2 F)D |
+G2 (c/B/A/G/) | (GF) ED | A2 (d/c/B/A/) | (AB) zd |
+g2 (c'/b/a/g/) | (gf) zd | a2 (d'/c'/b/a/) | (ab) zd |
+(d/d'/c'/b/ a/g/f/g/) | !wedge!e!wedge!^g !wedge!a!wedge!b | z/(c'/b/a/ g/f/e/f/) | !wedge!d!wedge!f !wedge!g!wedge!a |
+z/(b/a/g/ f/e/d/e/) | !wedge!c!wedge!e !wedge!f!wedge!g | z/(a/g/f/ e/d/e/c/) | (Bg) (fd') |
+(bg) (fc) | (!wedge!B(3:2:3g/a/g/ f)!wedge!d' | !wedge!b!wedge!g !wedge!f!wedge!c | (Bg) (=fd) |
+(^d2 e)(e/c/) | (d/B/)(c/A/) (B/G/)(A/F/) | !wedge!G!wedge!g !wedge!g(!turn!g | f)!wedge!c !wedge!c(!turn!c |
+B)!wedge!=F !wedge!F(!turn!F | E)(^d/e/ =d/c/B/A/ | G2) TA2 | !wedge!G!wedge!g !wedge!g(!turn!g |
+f)!wedge!c !wedge!c(!turn!c | B)!wedge!=F !wedge!F(!turn!F | E)(^d/e/ =d/c/B/A/ | G2) TA2 |
+(B/G/)(g/d/) (e/B/)(c/A/) | G2 TA2 | Gz [Fc]z | [GB]z [CF]z |
+[B,DG]2 z |]
+V:2
+|:z | [G,B,]2 z2 | [K:clef=treble]z[GB] [FA][Ac] | [GB]2 z2 |
+z[GB] [FA][Ac] | [GB]2 z[Gc] | [GB]2 z2 | zB AD |
+GD G,[G,,G,] | [F,,F,][E,,E,] [D,,D,][C,,C,] | [B,,,B,,]2 z(3:2:3E,/F,/E,/ | D,(3:2:3C,/D,/C,/ B,,(3:2:3A,,/B,,/A,,/ |
+G,,2 z2 | [G,B,]2 z2 | z[GB] [FA][Ac] | [GB]2 z2 |
+z[GB] [FA][Ac] | [G-B-]4 | [GB][Gc] [Gc][Gc] | [Gc]2 z2 |
+z[GB] [GB][GB] | [GB]2 z2 | z(A FG) | [K:clef=bass]=C3^C |
+DA, D,z | D,/A,/F,/A,/ D,/A,/F,/A,/ | E,/A,/G,/A,/ E,/A,/G,/A,/ | ^C,/A,/E,/A,/ C,/A,/E,/A,/ |
+D,/A,/F,/A,/ D,/A,/F,/A,/ | F,2 z2 | G,/G/F,/F/ E,/E/^D,/^D/ | E,2 z2 |
+F,/F/E,/E/ D,/D/^C,/^C/ | D,2 z2 | E,/E/D,/D/ ^C,/^C/B,,/B,/ | A,,2 z^C, |
+D,/A,/F,/A,/ E,/A,/G,/A,/ | D,/A,/F,/A,/ E,/A,/G,/A,/ | D,/A,/F,/A,/ E,/A,/G,/A,/ | D,/A,/F,/A,/ E,/A,/G,/A,/ |
+D,/A,/F,/A,/ F,/D/A,/D/ | G,/D/B,/D/ G,z | z2 zA, | B,/^G/D/G/ B,/G/D/G/ |
+A,/A/^C/A/ A,/A/C/A/ | D/A/F/A/ D/A/F/A/ | G2 z2 | zF, G,A, |
+[K:clef=treble]B,/^G/D/G/ B,/G/D/G/ | A,/A/^C/A/ A,/A/C/A/ | D/A/F/A/ D/A/F/A/ | G2 z2 |
+[K:clef=bass]zF, G,A, | D,F, G,2 | zF, G,A, | D,/D/D,/D/ D,/D/D,/D/ |
+D,/D/D,/D/ D,/D/D,/D/ | D,2 z :| z | D,/A,/=F,/A,/ D,/A,/F,/A,/ |
+D,/B,/^G,/B,/ D,/B,/G,/B,/ | D,/B,/^G,/B,/ D,/B,/G,/B,/ | C,/A,/E,/A,/ C,/A,/E,/A,/ | C,/A,/E,/A,/ C,/A,/E,/A,/ |
+B,,/A,/F,/A,/ B,,/A,/F,/A,/ | ^D,/B,/F,/B,/ D,/B,/F,/B,/ | E,/B,/G,/B,/ E,/B,/G,/B,/ | E,/B,/G,/B,/ E,/B,/G,/B,/ |
+^D,/B,/F,/B,/ D,/B,/F,/B,/ | ^D,/B,/F,/B,/ D,/B,/F,/B,/ | E,/B,/G,/B,/ E,/B,/G,/B,/ | E,/B,/G,/B,/ E,/B,/G,/B,/ |
+C,/^A,/E,/A,/ C,/A,/E,/A,/ | C,/^A,/E,/A,/ C,/A,/E,/A,/ | B,,/A,/^D,/A,/ B,,/A,/D,/A,/ | E,/D/^G,/D/ E,/D/G,/D/ |
+[K:clef=treble]A,/G/^C/G/ A,/G/C/G/ | C/A/F/A/ C/A/F/A/ | B,/G/D/G/ B,/G/D/G/ | C/A/F/A/ C/A/F/A/ |
+_B,/G/D/G/ B,/G/D/G/ | C/G/_E/G/ C/G/E/G/ | _B,/=F/D/F/ G,/_E/B,/E/ | A,/_E/C/E/ F,/D/A,/D/ |
+G,/D/_B,/D/ =F,/D/A,/D/ | _E,/^C/G,/C/ E,/C/G,/C/ | D,/C/F,/C/ D,/C/F,/C/ | [D,F,C]z z2 |
+[G,B,]2 z2 | z[GB] [FA][Ac] | [GB]2 z2 | z[GB] [FA][Ac] |
+[GB]2 z[Gc] | [GB]2 z2 | zB AD | GD G,[G,,G,] |
+[F,,F,][E,,E,] [D,,D,][C,,C,] | [B,,,B,,]2 zE, | D,C, B,,A,, | ^G,,/E,/B,,/E,/ G,,/E,/B,,/E,/ |
+^G,,/E,/B,,/E,/ G,,/E,/B,,/E,/ | A,,/E,/C,/E,/ A,,/E,/C,/E,/ | F,,/D,/A,,/D,/ F,,/D,/A,,/D,/ | G,,/D,/B,,/D,/ G,,/D,/B,,/D,/ |
+F,,/D,/A,,/D,/ F,,/D,/A,,/D,/ | G,,/D,/B,,/D,/ B,,/G,/D,/G,/ | C,2 z2 | D,A,, D,,z |
+G,/D/B,/D/ G,/D/B,/D/ | A,/D/C/D/ A,/D/C/D/ | F,/D/A,/D/ F,/D/A,/D/ | G,/D/B,/D/ G,/D/B,/D/ |
+G,/D/B,/D/ G,/D/B,/D/ | A,/D/C/D/ A,/D/C/D/ | F,/D/A,/D/ F,/D/A,/D/ | G,/D/B,/D/ G,/D/B,/D/ |
+B,2 z2 | C/c/B,/B/ A,/A/^G,/^G/ | A,2 z2 | B,/B/A,/A/ G,/G/F,/F/ |
+G,2 z2 | A,/A/G,/G/ F,/F/E,/E/ | F,2 z2 | G,/D/B,/D/ G,/D/B,/D/ |
+G,/D/B,/D/ G,/D/B,/D/ | G,/D/B,/D/ G,/D/B,/D/ | G,/D/B,/D/ G,/D/B,/D/ | G,/D/B,/D/ B,/G/D/G/ |
+C/G/E/G/ Cz | z2 zD, | E,/^C/G,/C/ E,/C/G,/C/ | D,/D/F,/D/ D,/D/F,/D/ |
+G,/D/B,/D/ G,/D/B,/D/ | C2 z2 | zB,, C,D, | E,/^C/G,/C/ E,/C/G,/C/ |
+D,/D/F,/D/ D,/D/F,/D/ | G,/D/B,/D/ G,/D/B,/D/ | C2 z2 | zB,, C,D, |
+G,B,, C,2 | zB,, C,D, | G,,/G,/G,,/G,/ G,,/G,/G,,/G,/ | G,,/G,/G,,/G,/ G,,/G,/G,,/G,/ |
+G,,2 z |]

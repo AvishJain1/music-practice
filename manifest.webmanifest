@@ -1,7 +1,7 @@
 {
   "name": "Ostinato: music practice",
   "short_name": "Ostinato",
-  "description": "A metronome, tuner and practice log in one place. Free, offline, no account.",
+  "description": "Practice that listens. Play a piece or a rudiment and see every note marked, with a metronome, tuner and log beside it. Free, offline, no account.",
   "start_url": "./",
   "scope": "./",
   "id": "./",

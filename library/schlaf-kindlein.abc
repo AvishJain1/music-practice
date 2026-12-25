@@ -1,0 +1,19 @@
+X:1
+T:Schlaf, Kindlein, schlaf
+C:Traditional, Germany
+S:Essen Folksong Collection, K0001. Melody traditional; left hand written for Ostinato
+N:Melody compared one note at a time with the collection
+M:2/4
+L:1/8
+Q:1/4=66
+%%score {1 | 2}
+V:2 clef=bass
+K:C
+V:1
+E2DD | C2zG, | EEDD | C2zC |
+FFDD | GGEE | FFDD | GGE2 |
+F2DD | C2z2 |]
+V:2
+C,2G,,2 | C,4 | C,2G,,2 | C,4 |
+G,,4 | C,4 | G,,4 | C,4 |
+G,,4 | C,2z2 |]

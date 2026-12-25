@@ -1,7 +1,7 @@
 // The metronome engine, tuner microphone and reference tones, on Web Audio.
 import { click } from './rhythm.js';
 import { step } from './grooves.js';
-import { detectPitch } from './pitch.js';
+import { detectPitch, midiToFreq } from './pitch.js';
 
 let ctx;
 export function audio() {
@@ -75,10 +75,28 @@ export const createMetronome = (get) => createEngine(() => ({ bar: 0, beat: 0, s
 /** get() -> { groove, bpm, muted, volume, sound, countIn }. expect(lane, time) is told about each muted note. */
 export const createGroove = (get, expect) => createEngine(() => ({ bar: get().countIn ? -1 : 0, i: 0 }), (pos) => step(get().groove, get().bpm, pos), (c) => { const g = get(); if (c.count) sound(g, c.count, c.time); for (const [k, v] of Object.entries(c.hits)) if (g.muted.includes(k)) expect(k, c.time); else drum(k, v * g.volume, c.time); });
 
+/** One metronome click by hand: level 2 accent, 1 normal, 0.5 soft. */
+export const clickAt = (m, level, time) => { audio(); sound(m, level, Math.max(time, ctx.currentTime)); };
+/** Plays a list of [{ t, play(time) }] once, t in seconds from the start, queued just ahead like the metronome. */
+export function createTrack() {
+  const worker = new Worker(new URL('./ticker.js', import.meta.url)); let list = []; let i = 0; let zero = 0; let on = false;
+  worker.onmessage = () => { while (on && i < list.length && zero + list[i].t < ctx.currentTime + 0.15) { const e = list[i]; i += 1; e.play(zero + e.t); } };
+  return { get playing() { return on; }, get zero() { return zero; }, add(events, base) { list.push(...events.map((e) => ({ ...e, t: base - zero + e.t })).sort((a, b) => a.t - b.t)); }, start(events, lead = 0.12) { audio(); list = [...events].sort((a, b) => a.t - b.t); i = 0; zero = ctx.currentTime + lead; on = true; worker.postMessage(1); return zero; }, stop() { on = false; list = []; worker.postMessage(0); hush(); } };
+}
+let ringing = [];
+const hush = () => { ringing.forEach((g) => { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, 0.02); }); ringing = []; };
+/** A plain struck-string sound, for hearing how the music goes. */
+export function playNote(midi, time, len, level = 0.5, a4 = 440) {
+  const ac = audio(); const t = Math.max(time, ac.currentTime); const f = midiToFreq(midi, a4); const g = ac.createGain(); const end = t + Math.max(0.12, len); const v = level * 0.32;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(v * 0.25, t + 0.6); g.gain.setTargetAtTime(0, end, 0.06); g.connect(ac.destination); ringing.push(g); if (ringing.length > 60) ringing.splice(0, 20);
+  for (const [k, w] of [[1, 1], [2, 0.45], [3, 0.18], [4, 0.08]]) { if (f * k > 9000) continue; const o = ac.createOscillator(); const q = ac.createGain(); o.type = k === 1 ? 'triangle' : 'sine'; o.frequency.value = f * k; q.gain.value = w; o.connect(q).connect(g); o.start(t); o.stop(end + 0.4); }
+}
+
+export const MIC = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
 let mic = null;
 export async function startMic(onPitch) {
   const ac = audio();
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const stream = await navigator.mediaDevices.getUserMedia(MIC);
   const an = ac.createAnalyser();
   an.fftSize = 4096;
   const src = ac.createMediaStreamSource(stream);

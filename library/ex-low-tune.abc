@@ -1,0 +1,16 @@
+X:1
+T:The tune is underneath
+C:Ostinato exercise
+S:Original exercise written for Ostinato
+M:3/4
+L:1/8
+Q:1/4=84
+%%score {1 | 2}
+V:2 clef=bass
+K:C
+V:1
+z6 | E6 | z6 | D6 |
+z6 | E6 | z6 | C6 |]
+V:2
+C,2D,2E,2 | C,6 | D,2E,2F,2 | D,6 |
+E,2F,2G,2 | E,6 | F,2D,2B,,2 | C,6 |]

@@ -1,0 +1,40 @@
+X:1
+T:Pastorale, op. 100 no. 3
+C:Friedrich Burgmüller
+S:Collection Litolff; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:6/8
+L:1/8
+Q:3/8=60
+%%score {1 | (2 3)}
+V:1 clef=treble
+V:2 clef=bass
+V:3 clef=bass
+K:G
+V:1
+(GBc dBe | dge dBc |: (d3) Bd{f}e | d3 (g)dB |
+A3{A/B/}cAB | G3) (GBc | d3 Bd{f}e | d3 (d)Bg |
+f3 efe | d3 d'2)z :| (a3 ced | B3) (d^cd |
+a3 ced | B3) (ded | ^c6 | d)_ee (edc |
+Bcd fec | B3 A)dd | (d3 Bd{f}e | d3 (g)dB |
+A3{A/B/}cAB | G3) (GBc | d3 Bde | d3 (c)e.g |
+gdB) (B2A | G3){B}(AEF | G3){B}(AEF | .G).B.d .g.b.d' |
+g'2z z2z |]
+V:2
+z6 | z6 |: [G,B,D][G,B,D][G,B,D] [G,B,D]3 | [G,B,D][G,B,D][G,B,D] [G,B,D]3 |
+[G,CD][G,CD][G,CD] [G,CD]3 | [G,B,D][G,B,D][G,B,D] [G,B,D]3 | [G,B,D][G,B,D][G,B,D] [G,B,D]3 | [G,B,D][G,B,D][G,B,D] [G,B,D]3 |
+[K:clef=treble](A,A)A (GAG) | (FAF) D2z :| [K:clef=bass]zDD D3 | zDD D3 |
+zDD D3 | zDD D3 | [K:clef=treble]z_BB (BAG | F6) |
+G3 [CE]3 | zGG F2z | [K:clef=bass][G,B,D][G,B,D][G,B,D] [G,B,D]3 | [G,B,D][G,B,D][G,B,D] [G,B,D]3 |
+[G,CD][G,CD][G,CD] [G,CD]3 | [G,B,D][G,B,D][G,B,D] [G,B,D]3 | [=F,G,B,D][F,G,B,D][F,G,B,D] [F,G,B,D]3 | [E,G,C][E,G,C][E,G,C] [E,G,C]3 |
+[D,G,B,]3 (D,DC) | [G,B,][G,B,D][G,B,D] [G,CD]3 | [G,B,D][G,B,D][G,B,D] [G,CD]3 | [G,B,D]2z [G,B,D]2z |
+G,,2z z2z |]
+V:3
+x6 | x6 |: x6 | x6 |
+x6 | x6 | x6 | x6 |
+[K:clef=treble]x6 | x6 :| [K:clef=bass][F,C]6 | [G,B,]6 |
+[F,C]6 | [G,B,]6 | [K:clef=treble]x6 | x6 |
+x6 | D3- D2x | [K:clef=bass]x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 |]

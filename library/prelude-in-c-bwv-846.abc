@@ -1,0 +1,43 @@
+X:1
+T:Prelude in C, BWV 846
+C:J.S. Bach
+S:not named by the transcriber; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription and with the ASAP dataset (one chord in bar 34 differs there; ours follows the printed B).
+M:4/4
+L:1/8
+Q:1/4=66
+%%score {1 | (2 3)}
+V:1 clef=treble
+V:2 clef=bass
+V:3 clef=bass
+K:C
+V:1
+zG/c/ e/G/c/e/ zG/c/ e/G/c/e/ | zA/d/ f/A/d/f/ zA/d/ f/A/d/f/ | zG/d/ f/G/d/f/ zG/d/ f/G/d/f/ | zG/c/ e/G/c/e/ zG/c/ e/G/c/e/ |
+zA/e/ a/A/e/a/ zA/e/ a/A/e/a/ | z^F/A/ d/F/A/d/ zF/A/ d/F/A/d/ | zG/d/ g/G/d/g/ zG/d/ g/G/d/g/ | zE/G/ c/E/G/c/ zE/G/ c/E/G/c/ |
+zE/G/ c/E/G/c/ zE/G/ c/E/G/c/ | zD/^F/ c/D/F/c/ zD/F/ c/D/F/c/ | zD/G/ B/D/G/B/ zD/G/ B/D/G/B/ | zE/G/ ^c/E/G/c/ zE/G/ c/E/G/c/ |
+zD/A/ d/D/A/d/ zD/A/ d/D/A/d/ | zD/F/ B/D/F/B/ zD/F/ B/D/F/B/ | zC/G/ c/C/G/c/ zC/G/ c/C/G/c/ | zA,/C/ F/A,/C/F/ zA,/C/ F/A,/C/F/ |
+zA,/C/ F/A,/C/F/ zA,/C/ F/A,/C/F/ | zG,/B,/ F/G,/B,/F/ zG,/B,/ F/G,/B,/F/ | zG,/C/ E/G,/C/E/ zG,/C/ E/G,/C/E/ | z_B,/C/ E/B,/C/E/ zB,/C/ E/B,/C/E/ |
+zA,/C/ E/A,/C/E/ zA,/C/ E/A,/C/E/ | zA,/C/ _E/A,/C/E/ zA,/C/ E/A,/C/E/ | zB,/C/ D/B,/C/D/ zB,/C/ D/B,/C/D/ | zG,/B,/ D/G,/B,/D/ zG,/B,/ D/G,/B,/D/ |
+zG,/C/ E/G,/C/E/ zG,/C/ E/G,/C/E/ | zG,/C/ F/G,/C/F/ zG,/C/ F/G,/C/F/ | zG,/B,/ F/G,/B,/F/ zG,/B,/ F/G,/B,/F/ | zA,/C/ ^F/A,/C/F/ zA,/C/ F/A,/C/F/ |
+zG,/C/ G/G,/C/G/ zG,/C/ G/G,/C/G/ | zG,/C/ F/G,/C/F/ zG,/C/ F/G,/C/F/ | zG,/B,/ F/G,/B,/F/ zG,/B,/ F/G,/B,/F/ | zG,/_B,/ E/G,/B,/E/ zG,/B,/ E/G,/B,/E/ |
+[K:clef=bass]zF,/A,/ C/F/C/A,/ C/A,/F,/A,/ F,/D,/F,/D,/ | [K:clef=treble]zG/B/ d/f/d/B/ d/B/G/B/ D/F/E/D/ | !fermata!!arpeggio![EGc]8 |]
+V:2
+z/E3/2- E2 z/E3/2- E2 | z/D3/2- D2 z/D3/2- D2 | z/D3/2- D2 z/D3/2- D2 | z/E3/2- E2 z/E3/2- E2 |
+z/E3/2- E2 z/E3/2- E2 | z/D3/2- D2 z/D3/2- D2 | z/D3/2- D2 z/D3/2- D2 | z/C3/2- C2 z/C3/2- C2 |
+z/C3/2- C2 z/C3/2- C2 | z/A,3/2- A,2 z/A,3/2- A,2 | z/B,3/2- B,2 z/B,3/2- B,2 | z/_B,3/2- B,2 z/B,3/2- B,2 |
+z/A,3/2- A,2 z/A,3/2- A,2 | z/_A,3/2- A,2 z/A,3/2- A,2 | z/G,3/2- G,2 z/G,3/2- G,2 | z/F,3/2- F,2 z/F,3/2- F,2 |
+z/F,3/2- F,2 z/F,3/2- F,2 | z/D,3/2- D,2 z/D,3/2- D,2 | z/E,3/2- E,2 z/E,3/2- E,2 | z/G,3/2- G,2 z/G,3/2- G,2 |
+z/F,3/2- F,2 z/F,3/2- F,2 | z/C,3/2- C,2 z/C,3/2- C,2 | z/F,3/2- F,2 z/F,3/2- F,2 | z/F,3/2- F,2 z/F,3/2- F,2 |
+z/E,3/2- E,2 z/E,3/2- E,2 | z/D,3/2- D,2 z/D,3/2- D,2 | z/D,3/2- D,2 z/D,3/2- D,2 | z/_E,3/2- E,2 z/E,3/2- E,2 |
+z/E,3/2- E,2 z/E,3/2- E,2 | z/D,3/2- D,2 z/D,3/2- D,2 | z/D,3/2- D,2 z/D,3/2- D,2 | z/C,3/2- C,2 z/C,3/2- C,2 |
+z/C,3/2- C,2- C,4 | z/B,,3/2- B,,2- B,,4 | !arpeggio!C,8 |]
+V:3
+C4 C4 | C4 C4 | B,4 B,4 | C4 C4 |
+C4 C4 | C4 C4 | B,4 B,4 | B,4 B,4 |
+A,4 A,4 | D,4 D,4 | G,4 G,4 | G,4 G,4 |
+F,4 F,4 | F,4 F,4 | E,4 E,4 | E,4 E,4 |
+D,4 D,4 | G,,4 G,,4 | C,4 C,4 | C,4 C,4 |
+F,,4 F,,4 | ^F,,4 F,,4 | _A,,4 A,,4 | G,,4 G,,4 |
+G,,4 G,,4 | G,,4 G,,4 | G,,4 G,,4 | G,,4 G,,4 |
+G,,4 G,,4 | G,,4 G,,4 | G,,4 G,,4 | C,,4 C,,4 |
+C,,8 | C,,8 | !arpeggio!!fermata!C,,8 |]

@@ -1,0 +1,64 @@
+X:1
+T:Tambourin
+C:Jean-Philippe Rameau
+S:Durand, 1895; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:2/2
+L:1/8
+Q:1/4=112
+%%score {1 | (2 3)}
+V:1 clef=treble
+V:2 clef=bass
+V:3 clef=bass
+K:G
+V:1
+EF GF | E2 B2 B2 A2 | PG2 F2 EF GA | B2 e2 P^d2 e2 |
+Pf4 EF GF | E2 B2 B2 A2 | PG2 F2 EF GA | B2 e2 ^de fd |
+e4 ef gf | e2 B2 (Pc2 B2) | (Pc2 B2) ef gf | e2 B2 (Pc2 B2) |
+(Pc2 B2) (Pg2 e2) | (Pc2 B2) (Pg2 e2) | (Pc2 B2) (Pg2 e2) | (Pc2 B2) A2 B2 |
+PG2 F2 EF GF | E2 B2 B2 A2 | PG2 F2 EF GA | B2 e2 P^d2 e2 |
+Pf4 EF GF | E2 B2 B2 A2 | PG2 F2 EF GA | B2 e2 ^de fd |
+e2 B2 Pc2 B2 | ^A2 B2 PB2 =A2 | ^G2 A2 PA2 =G2 | F2 G2 PG2 F2 |
+E2 e2 EF GF | E2 B,2 B,2 B,2 | B,2 e2 EF GF | E2 B,2 B,2 B,2 |
+B,2 e2 EF GF | EF GA BA GF | EF GA BA GA | BA GA B2 AG |
+PF4 EF GF | E2 B2 B2 A2 | PG2 F2 EF GA | B2 e2 P^d2 e2 |
+Pf4 EF GF | E2 B2 B2 A2 | PG2 F2 EF GA | B2 e2 ^de fd |
+e2 B2 Pg2 f2- | f2 B2 Pf2 e2- | e2 B2 Pg2 f2- | f2 B2 Pf2 e2- |
+e2 B2 Pe2 B2 | Pg2 B2 Pe2 B2 | b2 B2 Pe2 B2 | Pg2 B2 Pe2 B2 |
+b2 ag fg ef | ^de ^cd B=c AB | GA FG EF GF | EF GF EF GF |
+EF GF EF GA | B2 e2 P^d2 e2 | Pf4 EF GF | E2 B2 B2 A2 |
+PG2 F2 EF GA | B2 e2 ^de fd | e4 |]
+V:2
+z4 | E,4 ^D,4 | E,4 z4 | E,4 F,2 E,2 |
+^D,4 z4 | E,4 ^D,4 | E,4 z4 | E,4 F,4 |
+G,4 z4 | E,4 ^D,4 | E,4 z4 | E,4 ^D,4 |
+E,4 z4 | E,4 z4 | E,4 z4 | E,4 ^D,4 |
+E,2 ^D,2 z4 | E,4 ^D,4 | E,4 z4 | E,4 F,2 E,2 |
+^D,4 z4 | E,4 ^D,4 | E,4 z4 | E,4 F,4 |
+G,4 z4 | [E,,^C,E,]4 [E,,=C,^D,]4 | [E,,B,,D,]4 [E,,A,,^C,]4 | [E,,A,,C,]4 [E,,B,,^D,]4 |
+[E,,B,,E,]2 [E,G,B,]2 [E,G,B,]2 [E,G,B,]2 | [E,G,B,]2 E,,2 E,F, G,F, | E,2 [E,G,B,]2 [E,G,B,]2 [E,G,B,]2 | [E,G,B,]2 E,,2 E,F, G,F, |
+E,2 [E,G,B,]2 [E,G,B,]2 [E,G,B,]2 | [E,G,B,]4 [E,,B,,E,]4 | [E,,B,,E,]4 [E,,B,,E,]4 | [E,,B,,E,]4 [E,,B,,E,]4 |
+[E,,B,,^D,]4 z4 | E,4 ^D,4 | E,4 z4 | E,4 F,2 E,2 |
+^D,4 z4 | E,4 ^D,4 | E,4 z4 | E,4 F,4 |
+G,2 z2 z4 | [E,,B,,^D,]4 z4 | [E,,B,,E,]4 z4 | [E,,B,,^D,]4 z4 |
+[E,,B,,E,]4 z4 | [E,,B,,E,]4 z4 | [E,,B,,E,]4 z4 | [E,,B,,E,]4 z4 |
+[E,,-B,,-E,-]8 | [E,,-B,,-E,-]8 | [E,,-B,,-E,-]8 | [E,,-B,,-E,-]8 |
+[E,,B,,E,]8 | E,4 F,2 E,2 | ^D,4 z4 | E,4 ^D,4 |
+E,4 z4 | E,4 F,4 | G,4 |]
+V:3
+x4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 |
+[E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 |
+[E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 |
+[E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 |
+[E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 |
+[E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 |
+[E,,B,,]4 z4 | x8 | x8 | x8 |
+x8 | x8 | x8 | x8 |
+x8 | x8 | x8 | x8 |
+x8 | [E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 |
+[E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 |
+[E,,B,,]2 x6 | x8 | x8 | x8 |
+x8 | x8 | x8 | x8 |
+x8 | x8 | x8 | x8 |
+x8 | [E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 z4 |
+[E,,B,,]4 z4 | [E,,B,,]4 z4 | [E,,B,,]4 |]

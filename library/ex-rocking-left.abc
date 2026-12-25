@@ -1,0 +1,16 @@
+X:1
+T:Rocking left hand
+C:Ostinato exercise
+S:Original exercise written for Ostinato
+M:4/4
+L:1/8
+Q:1/4=96
+%%score {1 | 2}
+V:2 clef=bass
+K:F
+V:1
+c4 A2F2 | d4 B2d2 | c3B A2G2 | G6 z2 |
+A4 f2e2 | d2c2 B2A2 | G2A2 B2E2 | F8 |]
+V:2
+F,CA,C F,CA,C | F,DB,D F,DB,D | F,CA,C F,CA,C | E,CB,C E,CB,C |
+F,CA,C F,CA,C | F,DB,D F,CA,C | E,CB,C E,CB,C | F,4 F,,4 |]

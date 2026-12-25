@@ -1,0 +1,24 @@
+X:1
+T:Innocence, op. 100 no. 5
+C:Friedrich Burgmüller
+S:Collection Litolff; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:3/4
+L:1/8
+Q:1/4=92
+%%score {1 | 2}
+V:1 clef=treble
+V:2 clef=bass
+K:F
+V:1
+|:(a/g/f/e/) (f/e/d/c/) (d/c/B/A/ | cB) B2 z2 | (g/f/e/d/ c/d/e/f/ g/a/b/c'/ | ba) a2 z2 |
+(a/g/f/e/ f/e/d/^c/ d2) | (g/f/e/d/) (e/d/c/=B/) (c/B/A/G/) | (!>!_AG) (!>!=AG) (!>!ed | [1 c2) z2 z2 :|
+[2 .c(c =Bc dc) |: (.cc/d/ .e)(e/f/ g2 | .f)(f/g/ .a)(a/b/ c'2) | .c'(c'/d'/ .e')(e'/f'/ g'2) |
+.f'(f'/g'/ .a')(a'/b'/ c''2) | (c''/b'/a'/g'/ f'/e'/d'/c'/ b/a/g/f/ | .d')(d'/c'/ .b)(b/a/ .g)(g/f/ | e/d/c/d/ e/f/g/a/ b/c'/d'/e'/ |
+.f')z [A,F]2 z2 :|
+V:2
+|:[F,A,C]6 | [F,G,D]2 [F,G,D]2 [F,G,D]2 | [E,B,C]6 | [F,A,=C]2 [F,A,C]2 [F,A,^C]2 |
+[F,A,D]4 [F,A,D]2 | [G,CE]4 [G,CE]2 | [G,=B,F]2 [G,B,F]2 [G,B,F]2 | [1 [CE]C =B,C _B,G, :|
+[2 [CE]z z2 z2 |: (B,C B,C B,C | A,C A,C A,C) | (B,C B,C B,C |
+A,C A,C A,C) | ([F,A,]6 | [B,D])z z2 z2 | ([C,B,]6 |
+[F,A,])z F,,2 z2 :|

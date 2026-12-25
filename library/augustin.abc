@@ -1,0 +1,29 @@
+X:1
+T:O du lieber Augustin
+C:Traditional, Austria
+S:Essen Folksong Collection, F0181. Melody traditional; left hand written for Ostinato
+N:Melody compared one note at a time with the collection
+M:3/4
+L:1/8
+Q:1/4=120
+%%score {1 | 2}
+V:2 clef=bass
+K:G
+V:1
+d3edc | B2G2G2 | A2D2D2 | B2G2G2 |
+d3edc | B2G2G2 | A2D2D2 | G2z4 |
+d3edc | B2G2G2 | A2D2D2 | B2G2G2 |
+d3edc | B2G2G2 | A2D2D2 | G2z4 |
+A2D2D2 | GBdBG2 | A3DDD | GBdBG2 |
+d3edc | B2G2G2 | A2D2D2 | G2z4 |
+A2D2D2 | GBdBG2 | A3DDD | GBdBG2 |
+d3edc | B2G2G2 | A2D2D2 | G2z4 |]
+V:2
+G,2[B,D]2[B,D]2 | G,2[B,D]2[B,D]2 | D,2[A,C]2[A,C]2 | G,2[B,D]2[B,D]2 |
+G,2[B,D]2[B,D]2 | G,2[B,D]2[B,D]2 | D,2[A,C]2[A,C]2 | G,2z4 |
+G,2[B,D]2[B,D]2 | G,2[B,D]2[B,D]2 | D,2[A,C]2[A,C]2 | G,2[B,D]2[B,D]2 |
+G,2[B,D]2[B,D]2 | G,2[B,D]2[B,D]2 | D,2[A,C]2[A,C]2 | G,2z4 |
+D,2[A,C]2[A,C]2 | G,2[B,D]2[B,D]2 | D,2[A,C]2[A,C]2 | G,2[B,D]2[B,D]2 |
+G,2[B,D]2[B,D]2 | G,2[B,D]2[B,D]2 | D,2[A,C]2[A,C]2 | G,2z4 |
+D,2[A,C]2[A,C]2 | G,2[B,D]2[B,D]2 | D,2[A,C]2[A,C]2 | G,2[B,D]2[B,D]2 |
+G,2[B,D]2[B,D]2 | G,2[B,D]2[B,D]2 | D,2[A,C]2[A,C]2 | G,2z4 |]

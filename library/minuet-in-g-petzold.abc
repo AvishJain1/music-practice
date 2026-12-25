@@ -1,0 +1,50 @@
+X:1
+T:Minuet in G
+C:Christian Petzold
+S:Bach-Gesellschaft; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:3/4
+L:1/8
+Q:1/4=116
+%%score {(1 2) | (3 4)}
+V:1 clef=treble
+V:2 clef=treble
+V:3 clef=bass
+V:4 clef=bass
+K:G
+V:1
+|:d2 GA Bc | d2 G2 G2 | e2 Mcd ef | g2 G2 G2 |
+Mc2 dc BA | B2 cB AG | F2 GA BG | {B}A6 |
+d2 GA Bc | d2 G2 G2 | e2 Mcd ef | g2 G2 G2 |
+Mc2 dc BA | B2 cB AG | A2 BA GF | G6 ::
+b2 ga bg | a2 de fd | g2 ef gd | ^c2 Bc A2 |
+AB ^cd ef | g2 f2 e2 | f2 A2 ^c2 | d6 |
+d2 GF G2 | e2 GF G2 | d2 c2 B2 | AG FG A2 |
+DE FG AB | c2 PB2 A2 | Bd G2 F2 | G6 :|
+V:2
+|:x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 ::
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | [B,D]6 :|
+V:3
+|:[B,D]4 A,2 | B,6 | C6 | B,6 |
+A,6 | G,6 | D2 B,2 G,2 | D2 D,C B,A, |
+B,4 A,2 | G,2 B,2 G,2 | C6 | B,2 CB, A,G, |
+A,4 F,2 | G,4 B,2 | C2 D2 D,2 | G,4 G,,2 ::
+G,6 | F,6 | E,2 G,2 E,2 | A,4 A,,2 |
+A,6 | B,2 D2 ^C2 | D2 F,2 A,2 | D2 D,2 C2 |
+z2 D4 | z2 E4 | B,2 A,2 G,2 | D4 z2 |
+z2 z2 F,2 | E,2 G,2 F,2 | G,2 B,,2 D,2 | G,2 D,2 G,,2 :|
+V:4
+|:G,4 x2 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 ::
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+B,4 B,2 | C4 C2 | x6 | x6 |
+D,6 | x6 | x6 | x6 :|
