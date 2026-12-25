@@ -1,0 +1,60 @@
+X:1
+T:Aria from the Goldberg Variations, BWV 988
+C:J.S. Bach
+S:Bach-Gesellschaft; typed by JD Erickson for the Mutopia Project, CC BY-SA 4.0, converted to ABC for Ostinato
+N:Notes compared one by one with LilyPond's MIDI of that transcription.
+M:3/4
+L:1/8
+Q:1/4=56
+%%score {(1 2) | (3 4 5)}
+V:1 clef=treble
+V:2 clef=treble
+V:3 clef=bass
+V:4 clef=bass
+V:5 clef=bass
+K:G
+V:1
+|:g2 (g2 a3/2)b/ | a{g/}f){e/}d4) | G2 G3F/G/ | (A/4G/4F/)(G/4F/4E/){E}D4) |
+d2 (d2 e3/2)=f/ | e{d/}c){B/}A3)!turn!f | (g/4f3/4)(a/4g3/4) (f/4e3/4)(d/4c3/4){c}a3/2)c/ | (B/4G3/4)F{F}G4) |
+B2 (B2 ^c3/2)d/ | z2 d4 | !arpeggio![GBeg]2 g3f/g/ | g{f/}e) ^c3e |
+(a/g/f/e/) dA2-A/4B/4c/ | (B/A/G/F/) E{d/}^c2-)c/4d/4e/ | (d/^c/B/A/) gB2c | {^c/}d-)d/4e/4d/4c/4{c}d4) ::
+A2 A2- A/(A/4B/4c/4d/4e/) | {e/}d){c/}B){A}G3)g | {f/}e3/2)f/4^d/4{d}e3)a/4b/4a/4g/4 | a3/2f/{e}^d3)B |
+g3/2f/{f}e2-) e/B/(c/4B/4A/4B/4) | (g/4e3/4)(f/4^d3/4){d}e2-) e/G/F/E/ | F3/2e/{e/}^d)a gf | {f/}e3/2)f/4^d/4{d}e4) |
+e{d/}c){B/}A3)B/c/ | (d/4c/4B/)(c/4B/4A/){A}G3)A/B/ | c/d/c/B/ c/A/E/A/ c2- | c/d/c/B/ c/A/F/A/ c/e/d/c/ |
+B/c/B/A/ B/G/D/G/ B/G/c/d/ | e/=f/e/d/ e/c/G/c/ e/c/^f/g/ | a/c/B/A/ B/c/d/G/ B/A/G/F/ | G2- G/D/G/F/{F}!fermata!G2) :|
+V:2
+|:x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+x4 E2 | d/^c/B/A/- A4 | x6 | x2 E4 |
+x6 | x4 E2 | F2 E3/2F/ G2- | G2 F4 ::
+x6 | x6 | x6 | x2 F4 |
+x6 | x6 | F3c BA- | A2 G4 |
+x6 | x6 | x3E- E/B/A/G/ | F2 zF3 |
+Gz zD3/2G3/2- | G2 zG3/2c3/2 | x6 | z/C/B,/A,/ B,4 :|
+V:3
+|:z2 z2 D2 | z2 z2 D2 | z2 z2 ^C2 | z2 z2 A,2 |
+z2 z2 G,2 | z2 z2 A,2 | zC- CB,/A,/ G,/F,/E,/F,/ | G,A, B,4 |
+z2 B,4 | A,2 z4 | zB, E3D | ^CD z4 |
+z2 z2 D2 | z2 B,2 z2 | A,6 | z2 zA, D2 ::
+zE F4 | zC D4 | zE G2 PFE | ^DE z4 |
+zA, PG,F, G,2 | zA, PG,F, G,B, | z2 z2 z^D, | E,2 z4 |
+z2 z2 A,2- | A,F,{E,/}D,)E,/F,/ G,/F,/G,- | G,E, A,z z2 | D,,A,, D,C, B,,A,, |
+G,,D, G,=F, E,D, | C,G, CB, A,G, | F,D, G,B, DD, | G,3D, !fermata!G,,2 :|
+V:4
+|:z2 B,4 | z2 A,4 | z2 G,4 | z2 F,4 |
+z2 D,4 | x2 E,3x | E,C, D,4 | G,,3D, E,3/2F,/ |
+G,6- | G,2 PF,E, F,B, | E,3E, F,G, | A,3B, A,G, |
+z2 A,4 | G,6 | x6 | D,6 ::
+D4 C2 | B,3A, B,2 | C3B, A,2 | B,3A, G,F, |
+E,4 D,2 | C,4 B,,2 | A,,C, B,,A,, B,,2 | E,B,, E,,B,, E,D, |
+x2 E,4 | B,,6 | A,,3G,, F,,E,, | x6 |
+x6 | x6 | x6 | x6 :|
+V:5
+|:G,6 | F,6 | E,6 | D,4- D,C, |
+B,,6 | C,4- C,D, | x6 | x6 |
+z2 z2 x2 | x6 | x6 | x6 |
+F,6 | x6 | x6 | x6 ::
+x6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 |
+C,6 | x6 | x6 | x6 |
+x6 | x6 | x6 | x6 :|

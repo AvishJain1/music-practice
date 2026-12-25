@@ -5,7 +5,7 @@ import { fromKey, todayKey, prettyDate } from './dates.js';
 import { readTune, chords, pulse } from './score.js';
 import { createFollower, worstBars, addRun, emptyTake, drills, nextTempo, TIMING } from './follow.js';
 import { createTrack, clickAt, playNote, heardAt, audio } from './audio.js';
-import { begin, end, inputSheet, lag, SOURCES, PIANO_KEYS, noteName } from './inputs.js';
+import { shiftOf, setShift, begin, end, inputSheet, lag, SOURCES, PIANO_KEYS, noteName } from './inputs.js';
 import { keyTime } from './listen.js';
 
 let loading = null;
@@ -54,12 +54,13 @@ export function createPlayer(ctx) {
       <div id="past"></div>${P.source ? h`<p class="muted small" style="margin-top:22px">${P.source}.</p>` : ''}`);
     engrave(); past(t);
   }
+  const steady = () => { const l = result?.mode === 'time' ? result.offs.map((x) => x.off).sort((a, b) => a - b) : []; if (l.length < 8) return 0; const m = l[Math.floor(l.length / 2)]; return Math.abs(m) >= 35 && l.filter((x) => Math.abs(x - m) < 45).length >= l.length * 0.7 ? Math.round(m / 5) * 5 : 0; };
   function card() {
-    const r = result; const onTime = TIMING[E().timing].ms; const worst = worstBars(r.bars); const timed = r.mode === 'time' && r.offs.length;
+    const late = steady(); const r = result; const onTime = TIMING[E().timing].ms; const worst = worstBars(r.bars); const timed = r.mode === 'time' && r.offs.length;
     const say = r.accuracy >= 95 ? 'That\'s ready to go faster.' : r.accuracy >= 80 ? 'Nearly there.' : r.pitch >= 90 && timed ? 'The notes are right. Now the timing.' : r.accuracy >= 50 ? 'Coming together. Slow down over the hard bars.' : 'Try it slower, or a few bars at a time.';
     const lean = timed && Math.abs(r.off) >= 15 ? ` You were about ${Math.abs(r.off)} ms ${r.off > 0 ? 'late' : 'early'} overall.` : timed ? ' No lean early or late.' : '';
     return h`<section class="panel res" id="res" aria-label="How it went"><div class="res-top"><b class="pct num">${r.accuracy}%</b><div class="grow"><h2>${say}</h2><p class="muted">${r.mode === 'wait' ? `${r.right} of ${r.total} notes right first time.${r.slips ? ` ${r.slips} wrong ${r.slips === 1 ? 'note' : 'notes'} on the way.` : ''}` : `${r.right} of ${r.total} notes right and on time. ${r.pitch}% were the right note.${lean}`}</p></div></div>
-      ${timed ? h`<div class="counts">${['early', 'late', 'wrong', 'missed'].filter((k) => r[k]).map((k) => h`<span><i class="k-${k}">${MARK[k]}</i>${r[k]} ${NAMES[k].toLowerCase()}</span>`)}</div>${timingStrip(r.offs, onTime, { ends: [`Bar ${r.offs[0].bar}`, `bar ${r.offs.at(-1).bar}`] })}` : ''}
+      ${timed ? h`<div class="counts">${['early', 'late', 'wrong', 'missed'].filter((k) => r[k]).map((k) => h`<span><i class="k-${k}">${MARK[k]}</i>${r[k]} ${NAMES[k].toLowerCase()}</span>`)}</div>${late ? h`<p class="fix">Nearly every note came about ${Math.abs(late)} ms ${late > 0 ? 'late' : 'early'}. That's usually delay in the speaker or microphone, not you. <button class="btn small" data-p="fix" data-ms="${late}">Take it out</button></p>` : ''}${timingStrip(r.offs, onTime, { ends: [`Bar ${r.offs[0].bar}`, `bar ${r.offs.at(-1).bar}`] })}` : ''}
       ${worst.length ? h`<p><b>Bars that went wrong most</b></p><div class="row wrap">${worst.map((b) => h`<button class="btn small" data-drill="${Math.max(firstBar(), b.bar - 1)}-${b.bar}">Loop bar ${b.bar}<span class="muted">${b.bad} of ${b.n} notes</span></button>`)}</div>` : ''}</section>`;
   }
   function past(t) {
@@ -137,11 +138,11 @@ export function createPlayer(ctx) {
   // ---- the piano on the screen, and the computer's keys
   function piano() { const lo = (octave + 1) * 12; return Array.from({ length: 25 }, (_, i) => { const m = lo + i; const black = [1, 3, 6, 8, 10].includes(i % 12); return h`<button data-key="${m}" class="${black ? 'bk' : 'wk'}" aria-label="${noteName(m)}">${black ? '' : i % 12 === 0 ? noteName(m) : ''}</button>`; }); }
   const flash = (m) => { const b = $(`[data-key="${m}"]`); if (b) { b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 140); } };
-  function press(m, e) { audio(); if (state !== 'on' || E().source === 'keys') playNote(m, 0, 0.4, 0.5, S().settings.a4); flash(m); heard({ midi: m, time: keyTime(e) }); }
+  function press(m, e) { audio(); if (state !== 'on' || E().source === 'keys') playNote(m, 0, 0.4, 0.5, S().settings.a4); flash(m); heard({ midi: m, time: keyTime(e) - shiftOf(S, 'keys') }); }
 
   function click(e) {
     const t = e.target.closest('button'); if (!t || !P?.written) return; const d = t.dataset;
-    if (d.p === 'go') { if (state === 'idle') start(); else stop(); } if (d.p === 'slower') setBpm(bpm() - (e.shiftKey ? 1 : 4)); if (d.p === 'faster') setBpm(bpm() + (e.shiftKey ? 1 : 4)); if (d.p === 'input') { stop(); inputSheet(ctx, { onClose: draw }); } if (d.p === 'keep') { ctx.keep(P); P.practice = true; draw(); }
+    if (d.p === 'fix') { setShift(store, E().shift[E().source] + +d.ms); t.closest('.fix').textContent = 'Done. The next run will have it taken out.'; } if (d.p === 'go') { if (state === 'idle') start(); else stop(); } if (d.p === 'slower') setBpm(bpm() - (e.shiftKey ? 1 : 4)); if (d.p === 'faster') setBpm(bpm() + (e.shiftKey ? 1 : 4)); if (d.p === 'input') { stop(); inputSheet(ctx, { onClose: draw }); } if (d.p === 'keep') { ctx.keep(P); P.practice = true; draw(); }
     if (d.seg === 'pmode') { stop(); result = null; store.update((s) => { s.play.mode = d.value; }); draw(); } if (d.seg === 'phand') { stop(); result = null; P.hand = d.value === '' ? null : +d.value; if (P.hand === null && E().source === 'mic') toast('The microphone will listen for the top note only. For both hands, use a MIDI cable.'); draw(); }
     if (d.drill) { stop(); const [a, b] = d.drill.split('-').map(Number); P.from = a; P.to = b; P.loop = true; result = null; store.update((s) => { if (s.play.mode === 'hear') s.play.mode = 'time'; }); draw(); $('.pbar').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   }

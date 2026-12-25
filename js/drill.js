@@ -38,3 +38,13 @@ export function addGo(rec, r, { day, bpm, rounds = 0 }) { rec.goes.push({ day, b
 export const emptyGoes = () => ({ goes: [], best: 0 });
 /** One sentence on what the hands did differently, or null. */
 export function handsNote({ parts: { R, L } }) { if (!R?.n || !L?.n) return null; const d = L.off - R.off; const s = L.spread - R.spread; if (Math.abs(d) >= 10) return `Your ${d > 0 ? 'left' : 'right'} hand lands ${Math.abs(d)} ms after your ${d > 0 ? 'right' : 'left'}.`; if (Math.abs(s) >= 8) return `Your ${s > 0 ? 'left' : 'right'} hand is less steady, by about ${Math.abs(s)} ms.`; return 'Your hands match.'; }
+
+/**
+ * Was it you, or the equipment? Tries the same hits with a steady delay taken out, and returns the delay (ms) that explains them, or null.
+ * list: [{ pat, bpm, start, onTime, rounds }], raw: [{ part, t, drum }].
+ */
+export function findShift(list, raw, { from = -120, to = 450, step = 10 } = {}) {
+  if (raw.length < 6) return null; const score = (ms) => { let right = 0; let of = 0; let off = 0; let n = 0; for (const x of list) { const d = createDrill(x.pat, x); const end = x.start + (x.rounds * x.pat.beats * 60) / x.bpm; for (const e of raw) { const t = e.t - ms / 1000; if (t >= x.start - d.reach && t < end - d.reach) d.hit(e.part, t, e.drum); } const r = d.result(); right += r.right; of += Math.max(r.right, d.marks.length); const m = d.marks.filter((y) => y.state === 'right'); off += m.reduce((a, y) => a + y.off, 0); n += m.length; } return { ms, acc: of ? right / of : 0, off: n ? off / n : 0 }; };
+  const now = score(0); let best = now; for (let ms = from; ms <= to; ms += step) { const s = score(ms); if (s.acc > best.acc + 0.02 || (s.acc > best.acc - 0.02 && Math.abs(s.off) < Math.abs(best.off) && Math.abs(s.ms - best.ms) <= 60)) best = s; }
+  const ms = Math.round((best.ms + best.off) / 5) * 5; return Math.abs(ms) >= 25 && best.acc >= 0.5 && best.acc - now.acc >= 0.12 ? ms : null;
+}

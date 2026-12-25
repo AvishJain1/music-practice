@@ -55,8 +55,8 @@ export function readPattern({ p, per }) {
 /** Swaps right and left, for leading with the other hand. */
 export const mirror = (pat) => { const o = (s) => s.replace(/[RL]/g, (c) => (c === 'R' ? 'L' : 'R')); return { ...pat, hits: pat.hits.map((h) => ({ ...h, part: o(h.part), graces: o(h.graces) })) }; };
 /** A rudiment at random: not the last one, and more often one you rarely play or play badly. stats: { id: { n, acc } } */
-export function pickRudiment({ families = Object.keys(FAMILIES), last = null, stats = {} } = {}, rnd = Math.random) {
-  const pool = RUDIMENTS.filter((x) => families.includes(x.family) && x.id !== last); const list = pool.length ? pool : RUDIMENTS; const w = list.map((x) => { const s = stats[x.id]; return !s?.n ? 3 : 1 + (100 - s.acc) / 25; }); let at = rnd() * w.reduce((a, b) => a + b, 0);
+export function pickRudiment({ families = Object.keys(FAMILIES), last = null, stats = {}, ids = null } = {}, rnd = Math.random) {
+  const pool = RUDIMENTS.filter((x) => families.includes(x.family) && (!ids || ids.includes(x.id)) && x.id !== last); const list = pool.length ? pool : RUDIMENTS; const w = list.map((x) => { const s = stats[x.id]; return !s?.n ? 3 : 1 + (100 - s.acc) / 25; }); let at = rnd() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < list.length; i++) { at -= w[i]; if (at < 0) return list[i]; } return list.at(-1);
 }
 /** The grade where each one first appears in Trinity's drum syllabus. The rest aren't in it. */

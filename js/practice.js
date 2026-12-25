@@ -7,14 +7,14 @@ export const emptyState = () => ({
   groove: { id: 'rock', edits: {}, muted: [], countIn: true },
   settings: { theme: 'auto', goal: 30, a4: 440 },
   // takes: what each score remembers of your runs. goes: the same for rudiments and drum exercises. own: music you added, as ABC.
-  takes: {}, goes: {}, own: [], play: { mode: 'wait', other: false, faster: true }, drill: { faster: true, hear: true, lead: 'R', families: ['roll', 'diddle', 'flam', 'drag'] },
-  ear: { source: 'mic', mic: null, timing: 'normal', octave: true, pads: null },
+  takes: {}, goes: {}, own: [], play: { mode: 'wait', other: false, faster: true }, drill: { faster: true, hear: true, lead: 'R', sound: true, run: 1, families: ['roll', 'diddle', 'flam', 'drag'] },
+  ear: { source: 'mic', mic: null, timing: 'normal', octave: true, pads: null, shift: { mic: 0, midi: 0, keys: 0 } },
 });
 export function migrate(s) {
   const e = emptyState();
   s.settings = { ...e.settings, ...s.settings };
   s.groove = { ...e.groove, ...s.groove };
-  s.metro = { ...e.metro, ...s.metro }; s.play = { ...e.play, ...s.play }; s.drill = { ...e.drill, ...s.drill }; s.ear = { ...e.ear, ...s.ear };
+  s.metro = { ...e.metro, ...s.metro }; s.play = { ...e.play, ...s.play }; s.drill = { ...e.drill, ...s.drill }; s.ear = { ...e.ear, ...s.ear }; s.ear.shift = { ...e.ear.shift, ...s.ear.shift };
   return s;
 }
 export const makePiece = (p) => ({ id: uid(), title: '', by: '', target: 0, notes: '', done: false, ...p });

@@ -17,6 +17,7 @@ export const ICONS = {
   play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
   pause: '<path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="4" stroke-linecap="butt"/>',
   stop: '<rect x="6.5" y="6.5" width="11" height="11" fill="currentColor"/>',
+  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5"/>',
   music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
   metronome: '<path d="M9 3.5h6l3.5 17h-13zM7 15h10M12 15l6-9"/>',
   fork: '<path d="M8 3v6a4 4 0 008 0V3M12 13v8"/>',

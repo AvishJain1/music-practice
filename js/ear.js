@@ -61,6 +61,9 @@ export function delayFrom(sent, heard, { max = 0.5 } = {}) {
   if (gaps.length < Math.ceil(sent.length / 2)) return null; const m = median(gaps); const near = gaps.filter((g) => Math.abs(g - m) < 0.03); return near.length >= gaps.length * 0.6 ? +(near.reduce((a, b) => a + b, 0) / near.length).toFixed(4) : null;
 }
 
+/** How late taps land against the clicks someone was following. Wider than delayFrom, and forgiving of a wobble, because hands are. Seconds, or null. */
+export function shiftFrom(sent, heard, { early = 0.15, late = 0.42 } = {}) { const d = heard.map((t) => sent.map((s) => t - s).filter((x) => x > -early && x < late).sort((a, b) => Math.abs(a) - Math.abs(b))[0]).filter((x) => x !== undefined); if (d.length < sent.length / 2) return null; const m = median(d); const near = d.filter((x) => Math.abs(x - m) < 0.07); return near.length >= d.length * 0.65 ? median(near) : null; }
+
 // ---- MIDI
 /** One MIDI message as { on, midi, level, channel }, or null when it isn't a note. */
 export function readMidi(data) { const kind = data[0] & 0xf0; if (kind !== 0x90 && kind !== 0x80) return null; return { on: kind === 0x90 && data[2] > 0, midi: data[1], level: data[2] / 127, channel: data[0] & 15 }; }

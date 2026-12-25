@@ -1,0 +1,46 @@
+X:1
+T:Invention no. 6 in E, BWV 777
+C:J.S. Bach
+S:Bach-Gesellschaft; typed by Jeff Covey for the Mutopia Project, CC BY-SA 4.0, converted to ABC for Ostinato
+N:Notes compared one by one with LilyPond's MIDI of that transcription.
+M:3/8
+L:1/8
+Q:1/8=100
+%%score {1 | 2}
+V:1 clef=treble
+V:2 clef=bass
+K:E
+V:1
+|:z/e^d=d/- | =d/cBA/- | A/GFG/4A/4 | G/B/4A/4B/G/4F/4G/E/4D/4 |
+EFG | ABc | de/d/c/B/ | eEz |
+z/gec/- | c/e/4d/4e/c/^A/F/- | F/fdB/- | B/d/4c/4d/B/G/E/- |
+E/ec^A/- | ^A/gfe/- | e/dcB/ | ^A/E/4D/4E/A/4G/4A/B/4A/4 |
+B/D/C/B/C/^A/ | Bz/B/d/f/ | bz/b/f/d/ | B/F/D/B,/z ::
+B,CD | EFG | ^AB/A/G/F/ | BB,z |
+z/b^a=a/- | a/gfe/- | e/dcd/4e/4 | d/f/4e/4f/d/4c/4d/B/4^A/4 |
+B/d/4c/4d/g/4^^f/4g/c/4B/4 | c/e/4d/4e/^a/4g/4a/d/4c/4 | d/g/4^^f/4g/b/4^a/4b/d/4^^c/4 | d/^a/4g/4a/^^f/4^e/4f/d/4^^c/4 |
+d/agf/- | f/e/4d/4e/c/4^B/4c/e/4d/4 | e/gfe/- | e/d/4c/4d/B/4^A/4B/c/4B/4 |
+c/edc/- | c/B/4^A/4B/G/4^^F/4G/=A/4G/4 | A/c/4B/4c/A/4G/4A/e/4d/4 | e/^^F/4^E/4F/^A/4G/4A/B,/4^A,/4 |
+B,/G/E/C/^A,/^^F/ | G/D/B,/G,/z | EFG | ABc |
+de/d/c/B/ | e3/2B/4A/4B/G/4F/4 | G/e^d=d/- | =d/cBA/- |
+A/GFG/4A/4 | G/B/4A/4B/G/4F/4G/E/4D/4 | EFA | Bdf |
+DEG | Ace | CFA | Bcd |
+ecA | f3- | f/e/d/c/B/A/ | G/E/4D/4E/G/4F/4G/B/4A/4 |
+B/G/4F/4G/B/4A/4B/e/4d/4 | e/B/G/E/z :|
+V:2
+|:E,F,G, | A,B,C | DE/D/C/B,/ | EE,z |
+z/E,^D,=D,/- | =D,/C,B,,A,,/- | A,,/G,,F,,G,,/4A,,/4 | G,,/B,,/4A,,/4B,,/G,,/4F,,/4G,,/E,,/4D,,/4 |
+E,,C,E, | F,^A,C | D,,B,,D, | E,G,B, |
+C,,C,E, | F,G,^A, | B,E,G, | F,/C/^A,/C/E,/C/ |
+D,E,F, | B,,/B,/4^A,/4B,/F,/4E,/4F,/D,/4C,/4 | D,/F,/4E,/4F,/D,/4C,/4D,/B,,/4^A,,/4 | B,,2B,,, ::
+z/B,^A,=A,/- | A,/G,F,E,/- | E,/D,C,D,/4E,/4 | D,/F,/4E,/4F,/D,/4C,/4D,/B,,/4^A,,/4 |
+B,,C,D, | E,F,G, | ^A,B,/A,/G,/F,/ | B,B,,z |
+G,B,D | ^^F,^A,D | G,B,D | D,DC |
+^B,CD | G,CB, | ^A,B,C | F,B,D |
+^^F,G,^A, | D,G,B, | C,zC- | C^A,^^F, |
+G,C,D, | G,,z/G,,/G,/F,/- | F,/E,^D,=D,/- | =D,/C,B,,A,,/- |
+A,,/G,,F,,G,,/4A,,/4 | G,,/B,,/4A,,/4B,,/G,,/4F,,/4G,,/E,,/4D,,/4 | E,,F,,G,, | A,,B,,C, |
+D,E,/D,/C,/B,,/ | E,3/2B,/4A,/4B,/G,/4F,/4 | G,/CA,F,/- | F,/A,/4G,/4A,/F,/D,/B,,/- |
+B,,/B,G,E,/- | E,/G,/4F,/4G,/E,/C,/A,,/- | A,,/A,F,D,/- | D,/CB,A,/- |
+A,/G,F,E,/ | D,/A,/4G,/4A,/D,/4C,/4D,/G,/4F,/4 | G,A,B, | E,z/E/B,/G,/ |
+E,/B,/G,/E,/B,,/G,,/ | E,,2E, :|

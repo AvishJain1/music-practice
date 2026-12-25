@@ -29,3 +29,18 @@ test('grace notes and buzzes are not mistakes', () => {
 });
 test('kit: the foot is its own thing, and a kit can name the drum', () => { const p = readKit(KIT.find((x) => x.id === 'k1-eighths')); const d = createDrill(p, { bpm: 80, rounds: 1 }); assert.equal(d.hit('K', 0).part, 'K'); assert.equal(d.hit('R', 0.01).part, 'R'); assert.equal(d.hit('K', 0.4).state, 'extra'); assert.equal(d.hit(null, 0.75, 'snare').part, 'L'); });
 test('history keeps the fastest clean tempo', () => { const r = once().result(); const g = emptyGoes(); addGo(g, r, { day: 'd', bpm: 80 }); addGo(g, { ...r, accuracy: 70 }, { day: 'd', bpm: 120 }); assert.equal(g.best, 80); assert.deepEqual(g.goes[0].R, [0, 0]); });
+
+import { LEVEL, LEVELS, makeRun, BARS } from '../js/runs.js';
+import { findShift } from '../js/drill.js';
+import { shiftFrom } from '../js/ear.js';
+const seeded = (n) => () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+test('every rudiment has a level', () => { assert.equal(Object.keys(LEVEL).length, 40); for (const r of RUDIMENTS) assert.ok(LEVELS[LEVEL[r.id]], r.id); });
+test('random runs fill ten bars exactly, with the rudiment in them', () => {
+  for (const level of [1, 2, 3, 4, 5]) for (let n = 1; n < 80; n++) { const r = makeRun(level, {}, seeded(n * 977)); const what = `level ${level}, ${r.rudiment}, ${n}`; assert.equal(LEVEL[r.rudiment], level); assert.equal(r.beats, BARS * 4); assert.equal(new Set(r.hits.map((x) => x.bar)).size + new Set(r.rests.map((x) => x.bar)).size >= 10, true, what); const all = [...r.hits, ...r.rests].sort((a, b) => a.beat - b.beat); all.forEach((x, i) => { const to = all[i + 1]?.beat ?? r.beats; assert.ok(x.beat + x.len <= to + 1e-6, `${what}: overlap at ${x.beat}`); }); const own = r.hits.filter((x) => x.own).length; assert.ok(own >= 4 || level === 2, what); assert.ok(own < r.hits.length, `${what}: nothing but the rudiment`); assert.ok(r.hits.every((x) => x.beat < 40 && x.len > 0)); }
+  const a = makeRun(3, {}, seeded(5)); assert.notDeepEqual(a.hits, makeRun(3, {}, seeded(6)).hits); assert.ok(makeRun(1, {}, seeded(3)).hits.filter((x) => !x.own).every((x) => x.len >= 0.5));
+});
+test('a steady delay is told apart from bad timing', () => {
+  const pat = readPattern(rudiment('paradiddle')); const go = (ms, wobble = 0) => { const rnd = seeded(11); const raw = []; for (let r = 0; r < 4; r++) for (const x of pat.hits) raw.push({ part: x.part, t: 10 + ((r * pat.beats + x.beat) * 60) / 70 + ms / 1000 + (rnd() - 0.5) * wobble, drum: null }); return findShift([{ pat, bpm: 70, start: 10, onTime: 40, rounds: 4 }], raw); };
+  assert.equal(go(0, 0.03), null); for (const ms of [60, 140, 260]) assert.ok(Math.abs(go(ms, 0.03) - ms) <= 15, `${ms}: ${go(ms, 0.03)}`); assert.equal(go(0, 0.5), null);
+});
+test('tapping along finds the delay', () => { const sent = Array.from({ length: 12 }, (_, i) => i * 0.75); const rnd = seeded(4); assert.ok(Math.abs(shiftFrom(sent, sent.map((t) => t + 0.18 + (rnd() - 0.5) * 0.05)) - 0.18) < 0.02); assert.equal(shiftFrom(sent, [1, 2]), null); assert.equal(shiftFrom(sent, sent.map(() => rnd() * 9)), null); });

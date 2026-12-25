@@ -35,13 +35,16 @@ Most practice apps log your time and leave the listening to you. Ostinato follow
 - Sound is analysed on the device. It's never recorded or sent
 
 **Library**
-- 38 pieces and tunes and 18 piano exercises, from Initial to Grade 8, with scales, arpeggios and broken thirds in every key
+- 48 pieces and tunes and 18 piano exercises, from Initial to Grade 8, with scales, arpeggios and broken thirds in every key
 - The titles on Trinity College London's piano and drum kit lists, grade by grade, with the ones you can play here marked
 - Add your own from MusicXML (`.musicxml`, `.xml`, `.mxl`) or ABC
 
 **Drums**
 - The 40 essential rudiments with their stickings, and a button that picks one for you. It favours the ones you're weakest at
-- Play on a pad, a kit, or the keyboard: `F` is your right hand, `J` your left, `Space` the kick
+- Play on a pad, a kit, or the keyboard: `F` is your left hand, `J` your right, `Space` the kick
+- Five levels, from Starter to Expert, marked on every rudiment
+- Random bars: ten fresh bars built around one rudiment, with everyday rhythms dotted in between and harder ones at each level
+- A delay setting for Bluetooth, speakers and microphones, with a tap test that finds it. If a whole run is late by the same amount, Ostinato says so and marks it again without the delay
 - The tempo steps up when you're accurate and back down when you aren't
 - Timing and steadiness for each hand, and progress over time for each rudiment
 - 18 drum kit exercises by grade, and twelve grooves to play along with
@@ -60,6 +63,7 @@ Most practice apps log your time and leave the listening to you. Ostinato follow
 <img src="docs/screenshots/library.png" width="420" alt="The library at Grade 5">
 <img src="docs/screenshots/drums.png" width="420" alt="Results for a paradiddle, hand by hand">
 <img src="docs/screenshots/rudiments.png" width="420" alt="The 40 rudiments with their stickings">
+<img src="docs/screenshots/random.png" width="420" alt="Ten random bars, marked in colour">
 <img src="docs/screenshots/free.png" width="420" alt="Free practice, with a note outside the key marked">
 <img src="docs/screenshots/practice.png" width="420" alt="The metronome running beside the practice list">
 <img src="docs/screenshots/progress.png" width="420" alt="Practice minutes and sessions">
@@ -89,7 +93,7 @@ In Grooves, `A` `S` `D` `F` play the muted kick, snare, hi-hat and ride.
 
 Every piece in `library/` is in the public domain. The files are ABC, and each one names its source and how it was checked.
 
-- **Classical pieces** were converted from public-domain transcriptions at the [Mutopia Project](https://www.mutopiaproject.org). A test compares every pitch and start time with the original transcription's own MIDI output. Six were also compared with a second, separately typed edition, and one mistake in a Chopin prelude was corrected that way.
+- **Classical pieces** were converted from public-domain transcriptions at the [Mutopia Project](https://www.mutopiaproject.org). A test compares every pitch and start time with the original transcription's own MIDI output. Six were also compared with a second, separately typed edition, and one mistake in a Chopin prelude was corrected that way. Most of the transcriptions are public domain (CC0). Five are CC BY-SA 4.0, and so are the ABC files made from them. Each of those names who typed it: Schumann's Sicilienne, and Bach's BWV 777, 783, 935 and 988.
 - **Traditional tunes** have their melodies compared with folk song collections. The simple left hands are new.
 - **What that doesn't cover.** The comparison is with typed transcriptions of old editions, not with photographs of the printed pages. If you're preparing for an exam, use the edition the syllabus asks for.
 - **Exercises** for piano and drum kit were written for Ostinato.
@@ -107,6 +111,7 @@ js/score.js       reads the notes, bars and repeats out of the music (tested)
 js/musicxml.js    MusicXML to ABC (tested)
 js/library.js     what's in the library, with library/*.abc
 js/rudiments.js   the 40 rudiments      js/kit.js  drum kit exercises
+js/runs.js        random bars and levels js/staff.js draws them
 js/play.js        the player            js/drumroom.js  the drum room
 js/shelf.js       the library screen    js/free.js  free practice
 js/listen.js      microphone and MIDI, calibration

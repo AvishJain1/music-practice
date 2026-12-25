@@ -285,7 +285,7 @@ function showScore(last) {
 }
 function playPad(k) {
   drum(k, 0.8 * M().volume); const b = $(`[data-pad=${k}]`); b?.classList.add('hit'); setTimeout(() => b?.classList.remove('hit'), 90);
-  if (drums.playing) showScore(judge.hit(k, heardAt()));
+  if (drums.playing) showScore(judge.hit(k, heardAt() - (S().ear.shift.keys || 0) / 1000));
 }
 
 /* ---------- Progress ---------- */
@@ -368,7 +368,7 @@ document.addEventListener('keydown', (e) => {
 setInterval(() => { const r = S().running; if (r?.since && $('#clock')) $('#clock').textContent = fmtClock(runSeconds(r)); }, 500);
 
 const view = () => location.hash.split('/')[1] || '';
-const drums2 = () => { const id = location.hash.split('/')[2]; if (!id) room.list(); else if (id === 'kit') room.kit(); else room.open(id); };
+const drums2 = () => { const id = location.hash.split('/')[2]; if (!id) room.list(); else if (id === 'kit') room.kit(); else if (id === 'random') room.random(); else room.open(id); };
 const drawAll = () => { applyTheme(S().settings.theme); drawRig(); ({ tuner, progress, grooves, library: shelf.draw, drums: drums2, free: free.draw, play: () => player.open(decodeURIComponent(location.hash.split('/')[2] || '')) }[view()] || practice)(); };
 function route() {
   const v = view(); player.leave(); room.leave(); free.stop(); if (playing() && ['play', 'drums'].includes(v)) toggle();

@@ -1,0 +1,68 @@
+X:1
+T:Für Elise, WoO 59
+C:Ludwig van Beethoven
+S:Breitkopf & Härtel, 1888; Mutopia Project transcription, public domain (CC0)
+N:Notes compared one by one with LilyPond's MIDI of the public-domain transcription.
+M:3/8
+L:1/8
+Q:3/8=66
+%%score {1 | 2}
+V:1 clef=treble
+V:2 clef=bass
+K:C
+V:1
+|:e/^d/ | e/^d/e/B/=d/c/ | Az/C/E/A/ | Bz/E/^G/B/ |
+cz/E/e/^d/ | e/^d/e/B/=d/c/ | Az/C/E/A/ | Bz/E/c/B/ |
+[1 A2 :| [2 Az/B/c/d/ |: e3/2G/f/e/ | d3/2F/e/d/ |
+c3/2E/d/c/ | Bz/E/e/z/ | z/e/e'/z/z/^d/ | ez/^d/e/d/ |
+e/^d/e/B/=d/c/ | Az/C/E/A/ | Bz/E/^G/B/ | cz/E/e/^d/ |
+e/^d/e/B/=d/c/ | Az/C/E/A/ | Bz/E/c/B/ | [1 Az/B/c/d/ :|
+[2 Az/[Ec]/[Fc]/[EGc]/ || {F/A/}c2f3/4e/4 | (ed)_b3/4a/4 | (a/g/f/e/d/c/) |
+_BA{B/4}A/4)G/4A/4B/4 | c2=d/^d/ | e3/2e/f/A/ | c2d3/4B/4 |
+c/4g/4G/4g/4A/4g/4B/4g/4c/4g/4d/4g/4 | e/4g/4c'/4b/4a/4g/4f/4e/4d/4g/4f/4d/4 | c/4g/4G/4g/4A/4g/4B/4g/4c/4g/4d/4g/4 | e/4g/4c'/4b/4a/4g/4f/4e/4d/4g/4f/4d/4 |
+e/4f/4e/4^d/4e/4B/4e/4d/4e/4B/4e/4d/4 | e3/2B/e/^d/ | e3/2(B/e/)(^d/ | e/)(^d/e/)(d/e/)(d/ |
+e/)^d/e/B/=d/c/ | Az/C/E/A/ | Bz/E/^G/B/ | cz/E/e/^d/ |
+e/^d/e/B/=d/c/ | Az/C/E/A/ | Bz/E/c/B/ | Az/B/c/d/ |
+e3/2G/f/e/ | d3/2F/e/d/ | c3/2E/d/c/ | Bz/(E/e/)z/ |
+z/(e/e'/)z/z/(^d/ | e/)z/z/^d/e/d/ | e/^d/e/B/=d/c/ | Az/C/E/A/ |
+Bz/E/^G/B/ | cz/E/e/^d/ | e/^d/e/B/=d/c/ | Az/C/E/A/ |
+Bz/E/c/B/ | Azz | [EG_B^c]3 | [FAd]2[^ce]/[df]/ |
+[^Gdf]2[Gdf] | [Ace]3 | [Fd]2[Ec]/[DB]/ | [C^FA]2[CA] |
+[CA][Ec][DB] | [CA]3 | [EG_B^c]3 | [FAd]2[^ce]/[df]/ |
+[df]2[df] | [df]3 | [G_e]2[Fd]/[_Ec]/ | [DF_B]2[DFA] |
+[DF^G]2[DFG] | [CEA]2z | [EB]zz | (3:2:3A,/C/E/(3:2:3A/c/e/(3:2:3d/c/B/ |
+(3:2:3A/c/e/(3:2:3a/c'/e'/(3:2:3d'/c'/b/ | (3:2:3a/c'/e'/(3:2:3a'/c''/e''/(3:2:3d''/c''/b'/ | (3:2:3_b'/a'/^g'/(3:2:3=g'/^f'/=f'/(3:2:3e'/^d'/=d'/ | (3:2:3^c'/=c'/=b/(3:2:3_b/a/^g/(3:2:3=g/^f/=f/ |
+e/^d/e/B/=d/c/ | Az/C/E/A/ | Bz/E/^G/B/ | cz/E/e/^d/ |
+e/^d/e/B/=d/c/ | Az/C/E/A/ | Bz/E/c/B/ | Az/B/c/d/ |
+e3/2G/f/e/ | d3/2F/e/d/ | c3/2E/d/c/ | Bz/(E/e/)z/ |
+z/(e/e'/)z/z/(^d/ | e/)z/z/^d/e/d/ | e/^d/e/B/=d/c/ | Az/C/E/A/ |
+Bz/E/^G/B/ | cz/E/e/^d/ | e/^d/e/B/=d/c/ | Az/C/E/A/ |
+Bz/E/c/B/ | Az |]
+V:2
+|:z | z3 | A,,/E,/A,/z/z | E,,/E,/^G,/z/z |
+A,,/E,/A,/z/z | z3 | A,,/E,/A,/z/z | E,,/E,/^G,/z/z |
+[1 A,,/E,/A,/z/ :| [2 A,,/E,/A,/z/z |: C,/G,/C/z/z | G,,/G,/B,/z/z |
+A,,/E,/A,/z/z | E,,/E,/E/z/z/(E/ | e/)z/z/^d/e/z/ | z/^d/e/z/z |
+z3 | A,,/E,/A,/z/z | E,,/E,/^G,/z/z | A,,/E,/A,/z/z |
+z3 | A,,/E,/A,/z/z | E,,/E,/^G,/z/z | [1 A,,/E,/A,/z/z :|
+[2 A,,/E,/A,/[_B,C]/[A,C]/[G,B,C]/ || F,/A,/C/A,/C/A,/ | F,/_B,/D/B,/D/B,/ | F,/E/[F,G,_B,]/E/[F,G,B,]/E/ |
+F,/A,/C/A,/C/A,/ | F,/A,/C/A,/C/A,/ | E,/A,/C/A,/[D,D]/F,/ | G,/E/G,/E/G,/F/ |
+[K:clef=treble][CE]z/[FG]/[EG]/[DFG]/ | [CEG][F,A,][G,B,] | Cz/[FG]/[EG]/[DFG]/ | [CEG][F,A,][G,B,] |
+[^G,B,]zz | z3 | z3 | z3 |
+z3 | A,,/E,/A,/z/z | E,,/E,/^G,/z/z | A,,/E,/A,/z/z |
+z3 | A,,/E,/A,/z/z | E,,/E,/^G,/z/z | A,,/E,/A,/z/z |
+C,/G,/C/z/z | G,,/G,/B,/z/z | A,,/E,/A,/z/z | E,,/E,/E/z/z/(E/ |
+e/)z/z/(^d/e/)z/ | z/(^d/e/)z/z | z3 | [K:clef=bass]A,,/E,/A,/z/z |
+E,,/E,/^G,/z/z | A,,/E,/A,/z/z | z3 | A,,/E,/A,/z/z |
+E,,/E,/^G,/z/z | A,,/A,,/A,,/A,,/A,,/A,,/ | A,,/A,,/A,,/A,,/A,,/A,,/ | A,,/A,,/A,,/A,,/A,,/A,,/ |
+A,,/A,,/A,,/A,,/A,,/A,,/ | A,,/A,,/A,,/A,,/A,,/A,,/ | [D,,A,,]/[D,,A,,]/[D,,A,,]/[D,,A,,]/[D,,A,,]/[D,,A,,]/ | [^D,,A,,]/[D,,A,,]/[D,,A,,]/[D,,A,,]/[D,,A,,]/[D,,A,,]/ |
+[E,,A,,]/[E,,A,,]/[E,,A,,]/[E,,A,,]/[E,,^G,,]/[E,,G,,]/ | [A,,,A,,]/A,,/A,,/A,,/A,,/A,,/ | A,,/A,,/A,,/A,,/A,,/A,,/ | A,,/A,,/A,,/A,,/A,,/A,,/ |
+A,,/A,,/A,,/A,,/A,,/A,,/ | _B,,/B,,/B,,/B,,/B,,/B,,/ | _B,,/B,,/B,,/B,,/B,,/B,,/ | _B,,/B,,/B,,/B,,/B,,/B,,/ |
+B,,/B,,/B,,/B,,/B,,/B,,/ | C,2z | [E,^G,]zz | A,,,z[A,CE] |
+[A,CE]z[A,CE] | [A,CE]z[A,CE] | [A,CE]zz | z3 |
+z3 | A,,/E,/A,/z/z | E,,/E,/^G,/z/z | A,,/E,/A,/z/z |
+z3 | A,,/E,/A,/z/z | E,,/E,/^G,/z/z | A,,/E,/A,/z/z |
+C,/G,/C/z/z | G,,/G,/B,/z/z | A,,/E,/A,/z/z | E,,/(E,/E/)z/z/(E/ |
+e/)z/z/(^d/e/)z/ | z/(^d/e/)z/z | z3 | A,,/E,/A,/z/z |
+E,,/E,/^G,/z/z | A,,/E,/A,/z/z | z3 | A,,/E,/A,/z/z |
+E,,/E,/^G,/z/z | [A,,,A,,]z |]

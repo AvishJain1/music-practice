@@ -1,0 +1,46 @@
+X:1
+T:Sicilienne, op. 68 no. 11
+C:Robert Schumann
+S:Peters; typed by Philippe Hézaine for the Mutopia Project, CC BY-SA 4.0, converted to ABC for Ostinato
+N:Notes compared one by one with LilyPond's MIDI of that transcription.
+M:6/8
+L:1/8
+Q:3/8=76
+%%score {1 | 2}
+V:1 clef=treble
+V:2 clef=bass
+K:C
+V:1
+|:e | ^G2G .G.A.B | A2A A2e | ^G2G .G.A.B |
+!^!A3- A2G | ^F2F F^A^c | B2B B2A | G^FE B2B, |
+!^!E3- E2 :: g | ^A2A .A.B.^c | B2B B2g |
+^A2A .A.B.^c | {B/^c/}!^!B3- B2[^FA] | G2G G^FE | [Ec]2[Ec] [Ec]2c |
+BAG d2D | [1 !^!G3- G2z :| [2 =G2[E-^G-] !fermata![EG]2e || ^G2G .G.A.B |
+A2A A2e | ^G2G .G.A.B | !^!A3- A2G | ^F2F F^A^c |
+B2B B2A | G^FE B2B, | !^!E3- E2z | [M:2/4]A/c/e/c/ !>!f/d/e/c/ |
+!>!f/d/e/c/ d/B/.A | A/c/e/c/ !>!f/d/e/c/ | !>!f/d/e/c/ d/B/.A | A/B/c/A/ !>!e/c/B/G/ |
+!>!e/c/B/G/ [^D^F]/G/.E | A/B/c/A/ !>!e/c/B/G/ | !>!e/c/B/G/ [^D^F]/G/.E | A/c/e/c/ !>!f/d/e/c/ |
+!>!f/d/e/c/ d/B/.A | A/c/e/c/ !>!f/d/e/c/ | !>!f/d/e/c/ d/B/.A | [M:6/8]z2z z2e |
+^G2G .G.A.B | A2A A2e | ^G2G .G.A.B | !^!A3- A2G |
+^F2F F^A^c | B2B B2A | G^FE B2B, | !^!E3- E2g |
+^A2A .A.B.^c | B2B B2g | ^A2A .A.B.^c | {B/^c/}!^!B3- B2[^FA] |
+G2G G^FE | [Ec]2[Ec] [Ec]2c | BAG d2D | =G2[E-^G-] !fermata![EG]2e |
+^G2G .G.A.B | A2A A2e | ^G2G .G.A.B | !^!A3- A2G |
+^F2F F^A^c | B2B B2A | G^FE B2B, | !^!E3- E2z |]
+V:2
+|:z | [K:clef=treble][B,D]2[B,D] [B,D]3 | [CE]2[CE] [CE]3 | [B,D]2[B,D] [B,D]3 |
+[C-E-]3 [CE]2[B,D] | [^A,^C]2[A,C] [A,C]3 | [B,^D]2[B,D] [B,D]2B, | E2G, B,2B,, |
+!^!E,3- E,2 :: z | [^CE]2[CE] [CE]3 | [^D^F]2[DF] [DF]3 |
+[^CE]2[CE] [CE]3 | !^![^D-^F-]3 [DF]2D | E2E Ezz | [K:clef=bass][A,C]2[A,C] [A,C]2C |
+B,A,G, D2D, | [1 !^!G,3- G,2z :| [2 G,2[E,-B,-] !fermata![E,B,]2z || [K:clef=treble][B,D]2[B,D] [B,D]3 |
+[CE]2[CE] [CE]3 | [B,D]2[B,D] [B,D]3 | [C-E-]3 [CE]2[B,D] | [^A,^C]2[A,C] [A,C]3 |
+[B,^D]2[B,D] [B,D]2B, | E2G, B,2B,, | !^!E,3- E,2z | [M:2/4][A,CE]2 [A,DF][A,CE] |
+[A,DF][A,CE] [E,^G,D][A,C] | [A,CE]2 [A,DF][A,CE] | [A,DF][A,CE] [E,^G,D][A,C] | [A,CE]2 [^F,A,E][G,B,] |
+[^F,A,E][G,B,] B,E, | [A,CE]2 [^F,A,E][G,B,] | [^F,A,E][G,B,] B,E, | [A,CE]2 [A,DF][A,CE] |
+[A,DF][A,CE] [E,^G,D][A,C] | [A,CE]2 [A,DF][A,CE] | [A,DF][A,CE] [E,^G,D][A,C] | [M:6/8]z2z z2z |
+[B,D]2[B,D] [B,D]3 | [CE]2[CE] [CE]3 | [B,D]2[B,D] [B,D]3 | [C-E-]3 [CE]2[B,D] |
+[^A,^C]2[A,C] [A,C]3 | [B,^D]2[B,D] [B,D]2B, | E2G, B,2B,, | !^!E,3- E,2z |
+[^CE]2[CE] [CE]3 | [^D^F]2[DF] [DF]3 | [^CE]2[CE] [CE]3 | !^![^D-^F-]3 [DF]2D |
+E2E Ezz | [K:clef=bass][A,C]2[A,C] [A,C]2C | B,A,G, D2D, | G,2[E,-B,-] !fermata![E,B,]2z |
+[B,D]2[B,D] [B,D]3 | [CE]2[CE] [CE]3 | [B,D]2[B,D] [B,D]3 | [C-E-]3 [CE]2[B,D] |
+[^A,^C]2[A,C] [A,C]3 | [B,^D]2[B,D] [B,D]2B, | E2G, B,2B,, | !^!E,3- E,2z |]
