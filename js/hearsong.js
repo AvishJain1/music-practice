@@ -145,8 +145,8 @@ export function createWaiter(hits) {
     /** Where the song must stop, or null if it can run on past t. */
     stop: (t) => (groups[i] && t >= groups[i].t ? groups[i].t : null),
     /** A strike at song time t. `drum` is null when the microphone can't tell, and then one strike settles them all. */
-    hit(drum, t, how = null) {
-      const g = groups[i]; const early = g ? Math.min(0.16, (g.t - (groups[i - 1]?.t ?? -9)) * 0.6) : 0; if (!g || t < g.t - early) return { state: 'extra' }; const x = drum ? g.owed.find((y) => y.drum === drum) : g.owed[0]; if (!x) { if (how === 'pedal') return { state: 'bounce' }; g.slip += 1; wrong += 1; return { state: 'wrong' }; }
+    hit(drum, t, how = null, maybe = false) {
+      const g = groups[i]; const early = g ? Math.min(0.16, (g.t - (groups[i - 1]?.t ?? -9)) * 0.6) : 0; if (!g || t < g.t - early) return { state: maybe ? 'bounce' : 'extra' }; const x = drum ? g.owed.find((y) => y.drum === drum) : g.owed[0]; if (!x) { if (how === 'pedal' || maybe) return { state: 'bounce' }; g.slip += 1; wrong += 1; return { state: 'wrong' }; }
       const got = drum ? [x] : [...g.owed]; g.owed = g.owed.filter((y) => !got.includes(y)); if (!g.owed.length) i += 1; return { state: 'right', got, clean: !g.slip };
     },
     result() { const past = groups.slice(0, i); const total = groups.length; const right = past.filter((g) => !g.slip).length; return { total, right, wrong, played: i, accuracy: i ? Math.round((right / i) * 100) : 0 }; },

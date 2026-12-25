@@ -1,4 +1,5 @@
 // The metronome engine, tuner microphone and reference tones, on Web Audio.
+import { createClock } from './clock.js';
 import { click } from './rhythm.js';
 import { step } from './grooves.js';
 import { detectPitch, midiToFreq } from './pitch.js';
@@ -70,7 +71,8 @@ function createEngine(first, step, play) {
   };
 }
 /** The point on the audio clock that is coming out of the speakers now. */
-export const heardAt = () => (ctx ? ctx.currentTime - (ctx.outputLatency || 0) : 0);
+export const heardAt = () => { if (!ctx) return 0; const t = ctx.currentTime - (ctx.outputLatency || 0); if (ctx.state !== 'running') { steady.reset(); return t; } return steady.read(t, performance.now() / 1000); };
+const steady = createClock();
 export const createMetronome = (get) => createEngine(() => ({ bar: 0, beat: 0, sub: 0 }), (pos) => click(get(), pos), (c) => { if (c.level) sound(get(), c.level, c.time); });
 /** get() -> { groove, bpm, muted, volume, sound, countIn }. expect(lane, time) is told about each muted note. */
 export const createGroove = (get, expect) => createEngine(() => ({ bar: get().countIn ? -1 : 0, i: 0 }), (pos) => step(get().groove, get().bpm, pos), (c) => { const g = get(); if (c.count) sound(g, c.count, c.time); for (const [k, v] of Object.entries(c.hits)) if (g.muted.includes(k)) expect(k, c.time); else drum(k, v * g.volume, c.time); });

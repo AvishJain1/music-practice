@@ -4,7 +4,7 @@ import { chart } from './charts.js';
 import { fromKey, todayKey, prettyDate } from './dates.js';
 import { RUDIMENTS, FAMILIES, TRINITY_GRADE, rudiment, readPattern, mirror, pickRudiment } from './rudiments.js';
 import { KIT, readKit } from './kit.js';
-import { createDrill, addGo, emptyGoes, handsNote, findShift } from './drill.js';
+import { createDrill, addGo, emptyGoes, handsNote, findShift, markAgain, strikeIn } from './drill.js';
 import { LEVEL, LEVELS, makeRun } from './runs.js';
 import { staff } from './staff.js';
 import { nextTempo, TIMING } from './follow.js';
@@ -82,19 +82,23 @@ export function createDrumroom(ctx) {
     const p = D.pat; const spb = 60 / tempo; const rounds = Math.max(1, Math.ceil(8 / p.beats)); const len = rounds * p.beats * spb; const s = S(); const ev = []; 
     for (let b = 0; b < rounds * p.beats - 1e-6; b++) ev.push({ t: b * spb, play: (t) => clickAt(s.metro, b % (D.kind === 'kit' ? D.src.beats : 4) ? 1 : 2, t) });
     if (S().drill.hear) for (let r = 0; r < rounds; r++) for (const x of p.hits) ev.push({ t: (r * p.beats + x.beat) * spb, play: (t) => { drum(x.how === 'open' ? 'open' : x.drum || 'snare', (x.level || (x.accent ? 0.9 : 0.5)) * 0.4 * s.metro.volume, t); } });
-    track.add(ev, at); return { at, end: at + len, bpm: tempo, rounds, d: createDrill(p, { bpm: tempo, start: at, onTime: onTime(), rounds }) };
+    track.add(ev, at); return { at, end: at + len, bpm: tempo, rounds, pat: p, onTime: onTime(), d: createDrill(p, { bpm: tempo, start: at, onTime: onTime(), rounds }) };
   }
   /** A pad on the kit. In rudiments only the rhythm counts, unless two pads have been set for the two hands. */
-  function fromKit(e) { const pads = E().pads; if (D.kind === 'kit') strike(null, e.time, e.lane, e.how); else strike(e.pad === 'kick' ? null : pads?.R === e.midi ? 'R' : pads?.L === e.midi ? 'L' : null, e.time); }
+  function fromKit(e) { const pads = E().pads; if (D.kind === 'kit') strike(null, e.time, e.lane, e.how, e.maybe); else strike(e.pad === 'kick' ? null : pads?.R === e.midi ? 'R' : pads?.L === e.midi ? 'L' : null, e.time, null, null, e.maybe); }
   async function start() {
     if (!D || state !== 'idle') return; audio(); state = 'starting'; result = null; const kitty = D.kind === 'kit';
     if (!await begin(ctx, { want: 'hits', rhythmOnly: !kitty }, (e) => { if (e.from === 'mic') strike(null, e.time); else if (e.from === 'midi') fromKit(e); }, (l, f) => { level = Math.max(level * 0.8, Math.min(1, l / (f * 14))); })) { state = 'idle'; return; }
     if (state !== 'starting') { end(); return; } state = 'on'; draw(); const spb = 60 / bpm(); const count = kitty ? D.src.beats : 4; const zero = track.start(Array.from({ length: count }, (_, i) => ({ t: i * spb, play: (t) => clickAt(S().metro, i ? 1 : 2, t) })), 0.2); run = { raw: [], list: [stretch(zero + count * spb, bpm())], from: zero, count, spb, t0: performance.now(), top: 0, lit: -1 }; requestAnimationFrame(frame);
   }
-  function strike(part, t, dr = null, how = null) {
-    const limb = part || { kick: 'K', snare: 'L', hat: 'R' }[dr]; const lit = limb ? $(`[data-limb="${limb}"]`) : null; if (lit) { lit.classList.add('hit'); setTimeout(() => lit.classList.remove('hit'), 90); } if (state !== 'on' || !run) return; run.raw.push({ part, t, drum: dr, how });
-    const cur = [...run.list].reverse().find((x) => t >= x.at - x.d.reach) || run.list[0]; if (t < run.list[0].at - 0.3) return; const m = cur.d.hit(part, t, dr, how); if (['grace', 'bounce'].includes(m.state)) return; mark(m);
+  function strike(part, t, dr = null, how = null, maybe = false) {
+    const limb = part || { kick: 'K', snare: 'L', hat: 'R' }[dr]; const lit = limb ? $(`[data-limb="${limb}"]`) : null; if (lit) { lit.classList.add('hit'); setTimeout(() => lit.classList.remove('hit'), 90); } if (state !== 'on' || !run) return; const e = { part, t, drum: dr, how, maybe }; if (t < run.list[0].at - 0.3) return; run.raw.push(e); const m = strikeIn(run.list, e); if (E().source === 'midi' && run.raw.length % 12 === 0 && run.raw.length <= 60 && learn()) return; if (['grace', 'bounce'].includes(m.state)) return; mark(m);
     const el = $('#say'); if (el) { el.textContent = m.state === 'extra' ? 'One too many' : m.state === 'hand' ? `Other hand: ${PART[m.part].toLowerCase()}` : m.state === 'pedal' ? (D.pat.hits[m.i].how === 'open' ? 'Open the hi-hat there' : 'Close the hi-hat there') : m.state === 'right' ? `On time (${m.off > 0 ? '+' : ''}${m.off} ms)` : `${Math.abs(m.off)} ms ${m.off < 0 ? 'early' : 'late'}`; el.dataset.k = m.state === 'right' ? 'good' : ['extra', 'hand', 'pedal'].includes(m.state) ? 'bad' : ''; }
+  }
+  /** A kit through a computer is often steadily late. Once a dozen hits agree on by how much, it's taken out there and then. */
+  function learn() {
+    const ms = findShift(run.list, run.raw, { sure: 0.7, lean: run.raw.length >= 24 ? 20 : 0 }); if (!ms || E().shift.midi + ms < 0) return false; setShift(store, E().shift.midi + ms); run.raw.forEach((e) => { e.t -= ms / 1000; }); run.list = markAgain(run.list, run.raw, 0); const now = heardAt() - lag(S); $$('#pat [data-h]').forEach((el) => el.classList.remove('m-right', 'm-early', 'm-late', 'm-hand', 'm-pedal', 'm-missed')); for (const x of run.list) { x.d.tick(now); x.d.marks.slice(-D.pat.hits.length).forEach(mark); }
+    const n = $('#shift'); if (n) n.textContent = `${E().shift.midi} ms`; const el = $('#say'); if (el) { el.textContent = `Your kit arrives ${Math.abs(ms)} ms ${ms > 0 ? 'late' : 'early'}, so that's taken out now`; el.dataset.k = 'good'; } return true;
   }
   function mark(m) { if (m.i === undefined) return; const el = $(`#pat [data-h="${m.i}"]`); if (!el) return; el.classList.remove('m-right', 'm-early', 'm-late', 'm-hand', 'm-pedal', 'm-missed'); void el.offsetWidth; el.classList.add(`m-${m.state}`); }
   function frame() {
@@ -107,7 +111,7 @@ export function createDrumroom(ctx) {
   }
   function stop() {
     if (state === 'idle') return; const r = run; track.stop(); end(); state = 'idle'; run = null; if (!r) return; const full = r.list.filter((x) => x.d.marks.some((m) => m.state !== 'missed')) ; const marks = full.flatMap((x) => x.d.marks); if (marks.length >= 4) {
-      const shift = findShift(full.map((x) => ({ pat: D.pat, bpm: x.bpm, start: x.at, onTime: onTime(), rounds: x.rounds })), r.raw); result = merge(full); result.shift = shift; result.again = { full, raw: r.raw }; result.top = Math.max(...full.map((x) => x.bpm)); const best = full.filter((x) => x.d.result().accuracy >= 90 && x.d.result().total >= 8).map((x) => x.bpm); const keep = { ...result }; delete keep.again; store.update((s) => { const g = (s.goes[D.id] ||= emptyGoes()); addGo(g, keep, { day: todayKey(), bpm: result.top, rounds: full.reduce((n, x) => n + x.rounds, 0) }); if (best.length) g.best = Math.max(g.best, ...best); else if (g.goes.length === 1) g.best = 0; }); ctx.drummed?.(D, Math.round((performance.now() - r.t0) / 1000)); }
+      const shift = findShift(full, r.raw); result = merge(full); result.shift = shift; result.again = { full, raw: r.raw }; result.top = Math.max(...full.map((x) => x.bpm)); const best = full.filter((x) => x.d.result().accuracy >= 90 && x.d.result().total >= 8).map((x) => x.bpm); const keep = { ...result }; delete keep.again; store.update((s) => { const g = (s.goes[D.id] ||= emptyGoes()); addGo(g, keep, { day: todayKey(), bpm: result.top, rounds: full.reduce((n, x) => n + x.rounds, 0) }); if (best.length) g.best = Math.max(g.best, ...best); else if (g.goes.length === 1) g.best = 0; }); ctx.drummed?.(D, Math.round((performance.now() - r.t0) / 1000)); }
     if ($('#pat')) { draw(); if (D.kind === 'run' && result) r.list[0].d.marks.forEach(mark); $('#res')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   }
   /** The marks from every stretch, added up as one. */
@@ -115,7 +119,7 @@ export function createDrumroom(ctx) {
 
   /** Takes a steady delay out of the last go, marks it again, and corrects what was saved. */
   function fix() {
-    const { full, raw } = result.again; const ms = result.shift; setShift(store, E().shift[E().source] + ms); const redone = full.map((x) => { const d = createDrill(D.pat, { bpm: x.bpm, start: x.at, onTime: onTime(), rounds: x.rounds }); for (const e of raw) { const t = e.t - ms / 1000; if (t >= x.at - d.reach && t < x.end - d.reach) { d.tick(t - d.reach); d.hit(e.part, t, e.drum, e.how); } } d.tick(x.end + 1); return { ...x, d }; });
+    const { full, raw } = result.again; const ms = result.shift; setShift(store, E().shift[E().source] + ms); const redone = markAgain(full, raw, ms); redone.forEach((x) => x.d.tick(x.end + 1));
     const top = result.top; result = merge(redone); result.top = top; const keep = { ...result }; store.update((s) => { const g = s.goes[D.id]; const last = g.goes.pop(); addGo(g, keep, last); }); draw(); if (D.kind === 'run') redone[0].d.marks.forEach(mark); toast('Delay taken out');
   }
   const pick = () => { const stats = Object.fromEntries(RUDIMENTS.map((r) => [r.id, recent(r.id)])); const r = pickRudiment({ families: family === 'all' ? undefined : [family], ids: hard ? RUDIMENTS.filter((x) => LEVEL[x.id] === hard).map((x) => x.id) : null, last: D?.id, stats }); go(`drums/${r.id}`); };

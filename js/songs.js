@@ -3,7 +3,7 @@ import { $, $$, h, render, icon, toast, segmented, pickFiles, confirmSheet, prom
 import { openDb } from './idb.js';
 import { uid, todayKey, prettyDate } from './dates.js';
 import { LANES, newSet, titleOf, findBeats, findPulse, makeChart, suitSnap, reachOf, together, hardest, crisp, createWaiter } from './hearsong.js';
-import { createDrill, findShift } from './drill.js';
+import { createDrill, findShift, markAgain } from './drill.js';
 import { TIMING } from './follow.js';
 import { audio, heardAt, clickAt, drum, createTrack } from './audio.js';
 import { begin, end, inputSheet, SOURCES, setShift, delayRow, delayClick } from './inputs.js';
@@ -138,7 +138,7 @@ export function createSongs(outer) {
   async function start(again = false) {
     if (!song || state !== 'idle') return; audio(); document.activeElement?.blur?.(); state = 'starting'; result = null; marks.clear(); if (!again) { $('#res')?.remove(); } goLabel(); const { mode, speed } = P(); const src = source();
     // In "play it to me" a kit still lights the pads, if one is plugged in.
-    if (mode !== 'hear' || (src === 'midi' && midiNames().length)) if (!await begin(ctx, { want: 'hits', rhythmOnly: false }, (e) => { if (e.from === 'mic') strike(null, e.time); else if (e.lane) strike(e.lane, e.time, e.how); }, (l, f) => { level = Math.max(level * 0.8, Math.min(1, l / (f * 14))); }) && mode !== 'hear') { idle(); return; }
+    if (mode !== 'hear' || (src === 'midi' && midiNames().length)) if (!await begin(ctx, { want: 'hits', rhythmOnly: false }, (e) => { if (e.from === 'mic') strike(null, e.time); else if (e.lane) strike(e.lane, e.time, e.how, e.maybe); }, (l, f) => { level = Math.max(level * 0.8, Math.min(1, l / (f * 14))); }) && mode !== 'hear') { idle(); return; }
     let b; try { b = await load() && await atSpeed(speed); } catch (err) { console.warn(err); toast('The song couldn\'t be slowed down on this device.'); } if (!b || state !== 'starting' || !song) { idle(); return; }
     const a = from(); const z = to(); let hits = chart.hits.map((x, i) => ({ ...x, ns: [i] })).filter((x) => x.t >= a - 1e-3 && x.t < z); if (src === 'mic') hits = together(hits); if (!hits.length && mode !== 'hear') { idle(); toast('There\'s nothing to play here. Turn the sensitivity up, or choose more drums.'); say(ready()); return; }
     const ac = audio(); run = { mode, speed, buf: b, from: a, to: z, base: 0, held: null, src: null, raw: [], tally: {}, t0: performance.now(), cue: firstAt(times, a - 1e-3), part, seen: 0 }; state = 'on'; run.hits = hits;
@@ -158,13 +158,20 @@ export function createSongs(outer) {
   const ask1 = () => { const w = run.w.wanted; if (w.length) say(source() === 'mic' ? 'Hit it' : w.map((x) => NAME[x.drum]).join(' and ').replace(/^(.)(.*)$/, (_, a, b) => a + b.toLowerCase())); };
   const light = (d, cue) => { flash[d] = performance.now(); const el = $(`[data-limb="${d}"]`); if (!el) return; el.classList.add(cue ? 'cue' : 'hit'); setTimeout(() => el.classList.remove('hit', 'cue'), 110); if (state === 'idle') { paint(); setTimeout(paint, 90); setTimeout(paint, 180); } };
 
-  function strike(d, t, how = null) {
+  function strike(d, t, how = null, maybe = false) {
     if (d) light(d); if (state !== 'on' || !run || run.mode === 'hear') return;
     if (run.mode === 'wait') {
-      const p = run.held ?? run.from + (t - run.base) * run.speed; const m = run.w.hit(d, p, how); if (m.state === 'extra' || m.state === 'bounce') return; if (m.state === 'wrong') { count1('wrong'); say(`Not the ${NAME[d].toLowerCase()}. ${run.w.wanted.map((x) => NAME[x.drum]).join(' and ')}`, 'bad'); return; }
+      const p = run.held ?? run.from + (t - run.base) * run.speed; const m = run.w.hit(d, p, how, maybe); if (m.state === 'extra' || m.state === 'bounce') return; if (m.state === 'wrong') { count1('wrong'); say(`Not the ${NAME[d].toLowerCase()}. ${run.w.wanted.map((x) => NAME[x.drum]).join(' and ')}`, 'bad'); return; }
       m.got.forEach((x) => x.ns.forEach((i) => marks.set(i, { state: 'right', at: performance.now() }))); if (m.clean && run.w.at > run.seen) count1('right'); run.seen = run.w.at; if (run.w.done) { say('That\'s the end.', 'good'); run.over = performance.now() + 900; } else ask1(); if (run.held !== null && (run.w.done || run.w.next > run.held + 0.004)) sound(run.held, audio().currentTime + 0.012); return;
     }
-    run.raw.push({ part: null, t, drum: d, how }); if (t < run.base - 0.2) return; const m = run.d.hit(null, t, d, how); if (m.state === 'bounce') return; put(m); say(m.state === 'extra' ? (d ? `No ${NAME[d].toLowerCase()} there` : 'One too many') : m.state === 'right' ? `On time (${m.off > 0 ? '+' : ''}${m.off} ms)` : `${Math.abs(m.off)} ms ${m.state}`, m.state === 'right' ? 'good' : m.state === 'extra' ? 'bad' : '');
+    if (t < run.base - 0.2) return; run.raw.push({ part: null, t, drum: d, how, maybe }); const m = run.d.hit(null, t, d, how, maybe); if (source() === 'midi' && run.raw.length % 16 === 0 && run.raw.length <= 64 && learn()) return; if (m.state === 'bounce') return; put(m); say(m.state === 'extra' ? (d ? `No ${NAME[d].toLowerCase()} there` : 'One too many') : m.state === 'right' ? `On time (${m.off > 0 ? '+' : ''}${m.off} ms)` : `${Math.abs(m.off)} ms ${m.state}`, m.state === 'right' ? 'good' : m.state === 'extra' ? 'bad' : '');
+  }
+  /** The hits so far, as findShift and markAgain want them, with only the notes that are due by `z`. */
+  const sofar = (r, z) => [{ ...r.opt, at: r.opt.start, pat: { beats: r.pat.beats, hits: r.pat.hits.filter((x) => r.opt.start + x.t / r.speed < z) } }];
+  /** Takes out a steady delay as soon as sixteen hits agree on it, and marks them again. */
+  function learn() {
+    const r = run; const list = sofar(r, r.raw.at(-1).t + 0.2); const was = E().shift.midi || 0; if (list[0].pat.hits.length < 8) return false; const ms = findShift(list, r.raw, { sure: 0.7, lean: r.raw.length >= 32 ? 20 : 0 }); if (!ms || was + ms < 0) return false; setShift(store, was + ms, 'midi'); r.raw.forEach((e) => { e.t -= ms / 1000; });
+    r.d = markAgain([{ ...r.opt, at: r.opt.start, pat: r.pat }], r.raw, 0)[0].d; r.d.tick(heardAt() - behind()); marks.clear(); r.tally = {}; r.d.marks.forEach(put); const n = $('#shift'); if (n) n.textContent = `${E().shift.midi} ms`; say(`Your kit arrives ${Math.abs(ms)} ms ${ms > 0 ? 'late' : 'early'}, so that's taken out now`, 'good'); return true;
   }
   const put = (m) => { if (m.state !== 'extra') run.hits[m.i].ns.forEach((i) => marks.set(i, { state: m.state, at: performance.now() })); count1(m.state); };
   function frame() {
@@ -179,14 +186,14 @@ export function createSongs(outer) {
   function stop(ended = false) {
     if (state === 'idle') return; if (state === 'starting') { idle(); say(ready()); return; } const r = run; const p = Math.max(0, where()); hush(); track.stop(); end(); lock?.release?.(); lock = null; state = 'idle'; run = null; if (!part) pos = ended ? 0 : chart.bars[barAt(p)] || 0; const sec = Math.round((performance.now() - r.t0) / 1000);
     if (r.mode === 'wait') { const w = r.w.result(); if (w.played >= 6) keep({ ...w, mode: 'wait', speed: r.speed, tally: r.tally, hard: hardest(r.w.groups.slice(0, w.played).map((g) => ({ bar: r.hits.find((x) => x.t === g.t)?.bar ?? 0, good: !g.slip }))) }, r); }
-    if (r.mode === 'time' && r.d.marks.filter((m) => m.state !== 'missed').length >= 4) { const cut = r.raw.slice(0, 160); const z = cut.at(-1).t; const pat = { beats: r.pat.beats, hits: r.pat.hits.filter((x) => r.opt.start + x.t / r.speed < z + 0.2) }; keep(sumUp(r.d, r, pat.hits.length > 7 ? findShift([{ pat, ...r.opt }], cut) : null), r); }
+    if (r.mode === 'time' && r.d.marks.filter((m) => m.state !== 'missed').length >= 4) { const cut = r.raw.slice(0, 160); const list = cut.length ? sofar(r, cut.at(-1).t + 0.2) : null; keep(sumUp(r.d, r, list?.[0].pat.hits.length > 7 ? findShift(list, cut) : null), r); }
     if (r.mode !== 'hear') ctx.drummed?.({ name: song.name }, sec); if (!here()) return; if (ended && part && P().repeat && r.mode !== 'hear') { draw(); setTimeout(() => { if (state === 'idle' && song && here()) start(true); }, 900); return; } marksAfter(r); draw(); if (result) $('#res')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   const marksAfter = (r) => { if (r.mode === 'hear') marks.clear(); else for (const [i, m] of marks) if (m.state === 'right') m.at = -1e4; };
   function sumUp(d, r, shiftBy) { const x = d.result(); const drums = Object.fromEntries(ORDER.map((k) => { const l = d.marks.filter((m) => m.state !== 'extra' && r.hits[m.i].drum === k); const o = l.filter((m) => m.off !== undefined).map((m) => m.off); const av = o.reduce((a, b) => a + b, 0) / (o.length || 1); return [k, { of: l.length, n: o.length, off: Math.round(av), spread: Math.round(Math.sqrt(o.reduce((a, b) => a + (b - av) ** 2, 0) / (o.length || 1))) }]; })); return { ...x, mode: 'time', speed: r.speed, tally: { ...r.tally, right: x.right, early: x.early, late: x.late, missed: x.missed, extra: x.extra }, drums: source() === 'mic' ? null : drums, shift: shiftBy, again: r, hard: hardest(d.marks.filter((m) => m.state !== 'extra').map((m) => ({ bar: r.hits[m.i].bar, good: m.state === 'right' }))) }; }
   function keep(x, r) { result = x; song.goes.push({ day: todayKey(), mode: x.mode, speed: x.speed, acc: x.accuracy, n: x.total, part: r.part ? [...r.part] : null }); if (song.goes.length > 100) song.goes.shift(); save(); }
   /** Takes a steady delay out of the last go, marks it again, and corrects what was saved. */
-  function fix() { const { again: r, shift: ms } = result; setShift(store, (E().shift[source()] || 0) + ms, source()); const d = createDrill(r.pat, r.opt); const last = r.d.marks.length ? r.opt.start + Math.max(...r.d.marks.filter((m) => m.i !== undefined).map((m) => r.hits[m.i].t)) / r.speed : 0; marks.clear(); const lay = (m) => { if (m.i !== undefined) r.hits[m.i].ns.forEach((i) => marks.set(i, { state: m.state, at: -1e4 })); }; for (const e of r.raw) { const t = e.t - ms / 1000; d.tick(t - r.opt.reach).forEach(lay); lay(d.hit(null, t, e.drum, e.how)); } d.tick(last + r.opt.reach + 0.001).forEach(lay); result = sumUp(d, r, null); song.goes.at(-1).acc = result.accuracy; save(); draw(); toast('Delay taken out'); }
+  function fix() { const { again: r, shift: ms } = result; setShift(store, (E().shift[source()] || 0) + ms, source()); const d = createDrill(r.pat, r.opt); const last = r.d.marks.length ? r.opt.start + Math.max(...r.d.marks.filter((m) => m.i !== undefined).map((m) => r.hits[m.i].t)) / r.speed : 0; marks.clear(); const lay = (m) => { if (m.i !== undefined) r.hits[m.i].ns.forEach((i) => marks.set(i, { state: m.state, at: -1e4 })); }; for (const e of r.raw) { const t = e.t - ms / 1000; d.tick(t - r.opt.reach).forEach(lay); lay(d.hit(null, t, e.drum, e.how, e.maybe)); } d.tick(last + r.opt.reach + 0.001).forEach(lay); result = sumUp(d, r, null); song.goes.at(-1).acc = result.accuracy; save(); draw(); toast('Delay taken out'); }
 
   // ---- what you press
   function click(e) {

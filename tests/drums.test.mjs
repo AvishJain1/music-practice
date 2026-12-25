@@ -40,7 +40,7 @@ test('random runs fill ten bars exactly, with the rudiment in them', () => {
   const a = makeRun(3, {}, seeded(5)); assert.notDeepEqual(a.hits, makeRun(3, {}, seeded(6)).hits); assert.ok(makeRun(1, {}, seeded(3)).hits.filter((x) => !x.own).every((x) => x.len >= 0.5));
 });
 test('a steady delay is told apart from bad timing', () => {
-  const pat = readPattern(rudiment('paradiddle')); const go = (ms, wobble = 0) => { const rnd = seeded(11); const raw = []; for (let r = 0; r < 4; r++) for (const x of pat.hits) raw.push({ part: x.part, t: 10 + ((r * pat.beats + x.beat) * 60) / 70 + ms / 1000 + (rnd() - 0.5) * wobble, drum: null }); return findShift([{ pat, bpm: 70, start: 10, onTime: 40, rounds: 4 }], raw); };
+  const pat = readPattern(rudiment('paradiddle')); const go = (ms, wobble = 0) => { const rnd = seeded(11); const raw = []; for (let r = 0; r < 4; r++) for (const x of pat.hits) raw.push({ part: x.part, t: 10 + ((r * pat.beats + x.beat) * 60) / 70 + ms / 1000 + (rnd() - 0.5) * wobble, drum: null }); return findShift([{ pat, bpm: 70, at: 10, onTime: 40, rounds: 4 }], raw); };
   assert.equal(go(0, 0.03), null); for (const ms of [60, 140, 260]) assert.ok(Math.abs(go(ms, 0.03) - ms) <= 15, `${ms}: ${go(ms, 0.03)}`); assert.equal(go(0, 0.5), null);
 });
 test('tapping along finds the delay', () => { const sent = Array.from({ length: 12 }, (_, i) => i * 0.75); const rnd = seeded(4); assert.ok(Math.abs(shiftFrom(sent, sent.map((t) => t + 0.18 + (rnd() - 0.5) * 0.05)) - 0.18) < 0.02); assert.equal(shiftFrom(sent, [1, 2]), null); assert.equal(shiftFrom(sent, sent.map(() => rnd() * 9)), null); });

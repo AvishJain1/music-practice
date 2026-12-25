@@ -33,7 +33,7 @@ export const midiInputs = () => (access ? [...access.inputs.values()].filter((i)
 /** True if the browser already lets this site use MIDI, so asking again won't show a question. */
 export const midiAllowed = async () => { try { return (await navigator.permissions.query({ name: 'midi' })).state === 'granted'; } catch { return false; } };
 export async function openMidi(changed = () => {}) {
-  if (!midiCan()) return []; access ||= await navigator.requestMIDIAccess(); const wire = () => { for (const i of access.inputs.values()) i.onmidimessage = (e) => { const m = readMidi(e.data); if (m && onMidi) onMidi({ ...m, part: padOf(m.midi), input: i.id, inputName: i.name, time: heardAt() - (performance.now() - e.timeStamp) / 1000, from: 'midi' }); }; }; wire(); access.onstatechange = () => { wire(); changed(names()); }; return names();
+  if (!midiCan()) return []; access ||= await navigator.requestMIDIAccess(); const wire = () => { for (const i of access.inputs.values()) i.onmidimessage = (e) => { const m = readMidi(e.data); if (m && onMidi) { const now = performance.now(); const age = now - e.timeStamp; const ago = age > 0 && age < 2000 ? age : 0; onMidi({ ...m, part: padOf(m.midi), input: i.id, inputName: i.name, time: heardAt() - ago / 1000, stamp: (now - ago) / 1000, from: 'midi' }); } }; }; wire(); access.onstatechange = () => { wire(); changed(names()); }; return names();
 }
 export const hearMidi = (fn) => { onMidi = fn; };
 /** The time of a key press, on the same clock as everything else. */

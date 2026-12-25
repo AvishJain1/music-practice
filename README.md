@@ -59,6 +59,10 @@ Most practice apps log your time and leave the listening to you. Ostinato follow
 **Electronic drum kits**
 - Plug in by USB and press **Connect e-kit**. It's set up for the notes an Alesis Nitro Max sends, and listens on channel 10
 - Every pad you hit is marked while a song or an exercise plays, and a small lamp shows the last note that arrived
+- Fast beats and several pads at once are all counted. Each drum is timed on its own, so a late kick is late, not missed, however busy the hi-hat is
+- If the kit reaches the browser steadily late, Ostinato works out by how much within a dozen or so hits, takes it out and marks those hits again
+- One blow can set off a pad twice. A likely echo is never marked as a mistake, but still counts if the music has a note there. You can turn that off
+- Every pad shows how many hits have arrived, so you can tell whether the kit or the app is losing one
 - Teach it any other kit: press a pad's name, hit the pad, and it's remembered
 - Open, closed and pedal hi-hat have a note each. Exercises that mark an open hi-hat tell them apart, and the pedal by itself is never a mistake
 
@@ -144,6 +148,7 @@ js/follow.js      matching what you play to the music, scoring, history (tested)
 js/drill.js       the same for sticking patterns and songs (tested)
 js/hearsong.js    a recording to a drum chart, slowing down (tested)
 js/ekit.js        which note is which pad on an electronic kit (tested)
+js/clock.js       a steady clock for timing hits (tested)
 js/score.js       reads the notes, bars and repeats out of the music (tested)
 js/musicxml.js    MusicXML to ABC (tested)
 js/library.js     what's in the library, with library/*.abc

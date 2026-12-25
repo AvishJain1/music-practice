@@ -73,7 +73,7 @@ export function inputSheet(ctx, { kind = 'notes', onClose = () => {} } = {}) {
 
 /** Starts listening to the chosen source. Returns false, with a message, if it can't. */
 export async function begin({ S }, { want, range, raw = false, rhythmOnly = true }, onEvent0, onLevel) {
-  const e = S().ear; const late = raw ? 0 : shiftOf(S); const onEvent = (m) => onEvent0(late && ['mic', 'midi'].includes(m.from) ? { ...m, time: m.time - late } : m); try {
+  const e = S().ear; const onEvent = (m) => { const late = raw ? 0 : shiftOf(S); onEvent0(late && ['mic', 'midi'].includes(m.from) ? { ...m, time: m.time - late } : m); }; try {
     if (e.source === 'mic') await hearMic({ want, set: e.mic, a4: S().settings.a4, range }, onEvent, onLevel);
     if (e.source === 'midi') { await openMidi(); if (!midiNames().length) { toast('No MIDI instrument is connected. Check the cable, or choose another input.'); return false; } }
     if (want !== 'hits') { hearMidi((m) => { if (m.on) onEvent(m); }); return true; }
