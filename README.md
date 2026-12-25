@@ -55,7 +55,7 @@ Most practice apps log your time and leave the listening to you. Ostinato follow
 - Read it as drum notation, or as falling notes with a lane for every pad
 - **Wait for me** stops the song at each hit until you play it. **Keep time** plays the song and marks every hit against it. **Play it to me** lets you watch and listen first
 - Slow a song down to half speed without changing its pitch, practise a few bars at a time, or go straight to the bars that went worst
-- With an e-kit connected, only the exact pad counts. A hit on the wrong tom or cymbal is marked wrong. You can turn that off
+- With an e-kit, a neighbouring tom or cymbal hit at the right time still counts, and you're told which pad the chart has. Turn on **Only the exact pad counts** to be strict
 - Shape the chart: how sensitive it is, the smallest gap between hits, snapping to 8ths, triplets or 16ths, which drums to play, the tempo and where the bars start
 - Songs stay on your device. Nothing is uploaded
 
