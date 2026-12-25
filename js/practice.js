@@ -11,13 +11,15 @@ export const emptyState = () => ({
   takes: {}, goes: {}, own: [], play: { mode: 'wait', other: false, faster: true }, drill: { faster: true, hear: true, lead: 'R', sound: true, run: 1, families: ['roll', 'diddle', 'flam', 'drag'] },
   ear: { source: 'mic', mic: null, timing: 'normal', octave: true, pads: null, shift: { mic: 0, midi: 0, keys: 0 }, kit: emptyKit() },
   // How you like to play your own songs. The songs themselves are in songs.js, because recordings are too big for here.
-  song: { mode: 'wait', speed: 1, click: false, drums: false, sound: true, repeat: false },
+  song: { mode: 'time', rest: true, speed: 1, click: false, drums: false, sound: true, repeat: false },
 });
 export function migrate(s) {
   const e = emptyState();
   s.settings = { ...e.settings, ...s.settings };
   s.groove = { ...e.groove, ...s.groove };
-  s.metro = { ...e.metro, ...s.metro }; s.play = { ...e.play, ...s.play }; s.drill = { ...e.drill, ...s.drill }; s.ear = { ...e.ear, ...s.ear }; s.ear.shift = { ...e.ear.shift, ...s.ear.shift }; s.ear.kit = { ...e.ear.kit, ...s.ear.kit }; s.song = { ...e.song, ...s.song };
+  s.metro = { ...e.metro, ...s.metro }; s.play = { ...e.play, ...s.play }; s.drill = { ...e.drill, ...s.drill }; s.ear = { ...e.ear, ...s.ear }; s.ear.shift = { ...e.ear.shift, ...s.ear.shift }; s.ear.kit = { ...e.ear.kit, ...s.ear.kit }; 
+  // Songs used to start out stopping at every hit. Playing along took its place, so everyone starts from there once.
+  if (s.song && s.song.rest === undefined && s.song.mode === 'wait') s.song.mode = 'time'; s.song = { ...e.song, ...s.song };
   return s;
 }
 export const makePiece = (p) => ({ id: uid(), title: '', by: '', target: 0, notes: '', done: false, ...p });

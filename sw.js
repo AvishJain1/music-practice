@@ -1,6 +1,6 @@
 // Offline support: cache the whole app on install and serve it from the cache.
 // Change VERSION whenever a file changes, so installed copies pick up the update.
-const VERSION = 'ostinato-dded1d71';
+const VERSION = 'ostinato-29c70bb1';
 const PREFIX = 'ostinato-';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',

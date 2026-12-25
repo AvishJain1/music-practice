@@ -53,7 +53,8 @@ Most practice apps log your time and leave the listening to you. Ostinato follow
 **Your own songs**
 - Drop in an MP3 or WAV, and Ostinato finds the drums, the tempo and the bars. Soon after, it's a chart: kick, snare, three toms, open and closed hi-hat, crash and ride, each on its own
 - Read it as drum notation, or as falling notes with a lane for every pad
-- **Wait for me** stops the song at each hit until you play it. **Keep time** plays the song and marks every hit against it. **Play it to me** lets you watch and listen first
+- **Play along** keeps the song going and marks every hit, right or wrong. It only pauses if you stop playing for 5 seconds. Hit any pad and it counts you back in from the start of that bar
+- **One hit at a time** stops at each hit until you play it, for learning a hard bar. **Play it to me** lets you watch and listen first
 - Slow a song down to half speed without changing its pitch, practise a few bars at a time, or go straight to the bars that went worst
 - With an e-kit, a neighbouring tom or cymbal hit at the right time still counts, and you're told which pad the chart has. Turn on **Only the exact pad counts** to be strict
 - Shape the chart: how sensitive it is, the smallest gap between hits, snapping to 8ths, triplets or 16ths, which drums to play, the tempo and where the bars start
