@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { settle, sortToms, hearSong, findPulse, findBeats, makeChart, choose, compare as alike, playable, pool, findOne, peaksOf, isOld, padOf, USUAL, suitSnap, fitOf, titleOf, createWaiter, stretch, crisp, reachOf, together, hardest } from '../js/hearsong.js'; import { createDrill } from '../js/drill.js'; import { VOICES, picture, listen as read, BANDS } from '../js/drumnet.js';
+import { settle, oneOf, evenRuns, sortToms, hearSong, findPulse, findBeats, makeChart, choose, compare as alike, playable, pool, findOne, peaksOf, isOld, padOf, USUAL, suitSnap, fitOf, titleOf, createWaiter, stretch, crisp, reachOf, together, hardest } from '../js/hearsong.js'; import { createDrill } from '../js/drill.js'; import { VOICES, picture, listen as read, BANDS } from '../js/drumnet.js';
 const RATE = 44100;
 /** A made-up band: drums we know the place of, with a bass and chords on top. */
 export function band({ bpm = 120, bars = 12, swing = 0, music = 0.12, drift = 0, start = 0.4, rate = RATE } = {}) {
@@ -81,3 +81,9 @@ test('toms are told apart by how high they sound next to each other', () => {
   const torn = none(); at(torn, 'high', 0, 0.3, -0.2); at(torn, 'mid', 0, 0.3, -0.3); s = sortToms(torn); assert.equal(count(s).reduce((a, b) => a + b), 1); assert.ok(TOM(s)[0][1] > 0); const pair = none(); at(pair, 'high', 0, 0.3, 3); at(pair, 'low', 0, 0.3, 3); assert.deepEqual(count(sortToms(pair)), [1, 0, 1]);
 });
 const TOM = (l) => [...l.high, ...l.mid, ...l.low];
+test('in a fill, soft hits between loud ones are heard, and a stray one isn\'t', () => {
+  const beats = Array.from({ length: 41 }, (_, i) => i / 2); const l = none(); for (let i = 0; i < 16; i++) l[['snare', 'high', 'mid', 'low'][i >> 2]].push([8 + i * 0.125, i % 2 ? -1 : 3, 0]); l.kick.push([10, 3, 0]); l.snare.push([4, 3, 0], [4.6, -1, 0], [5, 3, 0], [6, 3, 0]); const s = evenRuns(l, l, beats);
+  const all = ['snare', 'high', 'mid', 'low'].flatMap((v) => s[v]).filter((x) => x[0] >= 8); assert.equal(all.filter((x) => x[1] > 0).length, 16, 'all sixteen'); assert.deepEqual(s.snare.find((x) => x[0] === 4.6), [4.6, -1, 0], 'nothing in line with it'); assert.equal(l.high[1][1], -1, 'nothing is changed in place');
+  const less = { ...l, high: l.high.map((x) => [x[0], x[1] - 1, 0]) }; assert.ok(evenRuns(less, l, beats).high.every((x) => x[1] > -0.1), 'being unlike other bars doesn\'t count against it as much');
+});
+test('torn between a snare and a tom, it still hears a hit', () => { const l = none(); l.snare = [[1, -0.3, 0], [2, 2, 0]]; l.low = [[1.01, -0.2, 0, -0.4]]; const s = oneOf(l); assert.ok(s.low[0][1] > 0.2 && s.low[0][3] === -0.4); assert.equal(s.snare[0][1], -0.3); assert.ok(Math.abs(s.snare[1][1] - 2) < 1e-6); });

@@ -138,8 +138,9 @@ Everything happens in the browser, in a worker. A song of three and a half minut
 2. The song and its drums each become a picture: 64 bands of pitch, 100 times a second. Each is scaled, so a quiet file looks like a loud one.
 3. Two smaller networks see both pictures, with up to a second and a third on either side of each moment, and their answers are averaged. They say how likely each of nine sounds is: kick, snare, high tom, mid tom, floor tom, closed hi-hat, open hi-hat, crash and ride. One also says how high each tom is, and the toms of the whole song are then sorted by that. Their numbers are in `models/listen.bin` and `models/listen2.bin` (1.6 MB).
 4. The tempo comes from how the hits repeat, and the beats follow a band that speeds up or slows down. Bar 1 goes where the hits best fit the way drummers usually play.
-5. Doubtful hits are checked on a grid of sixteenths against the most similar bars in the song, and a little against where that drum usually falls. If it can't tell hi-hat from ride, the strikes around it decide, because drummers stay on one for a while. Clear hits and clear gaps are left alone, so fills stay. Where a drum comes through very clearly, a doubtful hit on it is distrusted.
-6. Two hands can't play three things at once, so if it hears that, the least likely one goes.
+5. Doubtful hits are checked on a grid of sixteenths against the most similar bars in the song, and a little against where that drum usually falls. If it can't tell hi-hat from ride, the strikes around it decide, because drummers stay on one for a while. Clear hits and clear gaps are left alone. Where a drum comes through very clearly, a doubtful hit on it is distrusted.
+6. Fills get their own rule, because they're the bars least like the rest and every other hit in them can be soft. A doubtful snare or tom counts for more when it's evenly in line with the hits around it. And if it can't tell a snare from a tom, the likelier one gets the evidence for both.
+7. Two hands can't play three things at once, so if it hears that, the least likely one goes.
 
 To check the first step by ear, tick **Drums only** on a song's page. It plays exactly what was split out for the networks to listen to, and it can be turned on and off while the song plays. If you can hear a piano in there, the splitter let it through.
 
