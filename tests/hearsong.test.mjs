@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { settle, hearSong, findPulse, findBeats, makeChart, choose, compare as alike, playable, pool, findOne, peaksOf, isOld, padOf, USUAL, suitSnap, fitOf, titleOf, createWaiter, stretch, crisp, reachOf, together, hardest } from '../js/hearsong.js'; import { createDrill } from '../js/drill.js'; import { VOICES, picture, listen as read, BANDS } from '../js/drumnet.js';
+import { settle, sortToms, hearSong, findPulse, findBeats, makeChart, choose, compare as alike, playable, pool, findOne, peaksOf, isOld, padOf, USUAL, suitSnap, fitOf, titleOf, createWaiter, stretch, crisp, reachOf, together, hardest } from '../js/hearsong.js'; import { createDrill } from '../js/drill.js'; import { VOICES, picture, listen as read, BANDS } from '../js/drumnet.js';
 const RATE = 44100;
 /** A made-up band: drums we know the place of, with a bass and chords on top. */
 export function band({ bpm = 120, bars = 12, swing = 0, music = 0.12, drift = 0, start = 0.4, rate = RATE } = {}) {
@@ -68,3 +68,16 @@ test('torn between hi-hat and ride, it goes with the strikes around it', () => {
   const one = none(); for (let i = 0; i < 16; i++) (i === 7 ? one.closed : one.ride).push([i / 4, i === 7 ? 0.5 : 3, 0]); s = settle(one); assert.equal(s.closed.length, 0); assert.equal(s.ride.length, 16); assert.ok(s.ride.every((x, i, a) => !i || x[0] > a[i - 1][0]), 'in order');
   const sure = none(); for (let i = 0; i < 16; i++) (i === 7 ? sure.ride : sure.closed).push([i / 4, i === 7 ? 5 : 3, 0]); s = settle(sure); assert.equal(s.ride.length, 1, 'a clear ride among hi-hats stays'); assert.deepEqual(settle(none()), none());
 });
+
+test('toms are told apart by how high they sound next to each other', () => {
+  const none = () => Object.fromEntries(VOICES.map((v) => [v, []])); const wob = (i) => Math.sin(i * 7) * 0.03; const at = (l, v, i, p, s = 1) => l[v].push([i / 2, s, 0, p + wob(i)]); const count = (l) => ['high', 'mid', 'low'].map((v) => l[v].length);
+  // Three drums. Now and then the ear says the wrong name, and the pitch puts it right.
+  const three = none(); for (let i = 0; i < 60; i++) { const v = ['high', 'mid', 'low'][i % 3]; const p = [0.4, 0, -0.45][i % 3]; at(three, v, i, p, i % 10 === 1 ? 0 : 1); if (i % 10 === 1) at(three, v === 'mid' ? 'low' : 'mid', i, p, 1); } let s = sortToms(three); assert.deepEqual(count(s), [20, 20, 20]); assert.ok(s.high.every(([t]) => (t * 2) % 3 === 0) && s.low.every(([t]) => (t * 2) % 3 === 2));
+  // Two drums, whose names waver from hit to hit.
+  const two = none(); for (let i = 0; i < 24; i++) at(two, i % 2 ? 'low' : i % 6 ? 'high' : 'mid', i, i % 2 ? -0.5 : 0.4); assert.deepEqual(count(sortToms(two)), [12, 0, 12]);
+  // One drum, a few hits, is one drum. No toms is no trouble, and nor is a song from before pitch was heard.
+  const lone = none(); for (let i = 0; i < 5; i++) at(lone, i === 2 ? 'mid' : 'low', i, -0.4); assert.deepEqual(count(sortToms(lone)), [0, 0, 5]); assert.deepEqual(count(sortToms(none())), [0, 0, 0]); const old = none(); old.mid.push([1, 2, 0]); assert.deepEqual(count(sortToms(old)), [0, 1, 0]);
+  // Torn between two names, one strike is still one strike, and as sure as both together. Two toms at once stay two.
+  const torn = none(); at(torn, 'high', 0, 0.3, -0.2); at(torn, 'mid', 0, 0.3, -0.3); s = sortToms(torn); assert.equal(count(s).reduce((a, b) => a + b), 1); assert.ok(TOM(s)[0][1] > 0); const pair = none(); at(pair, 'high', 0, 0.3, 3); at(pair, 'low', 0, 0.3, 3); assert.deepEqual(count(sortToms(pair)), [1, 0, 1]);
+});
+const TOM = (l) => [...l.high, ...l.mid, ...l.low];

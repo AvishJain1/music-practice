@@ -1,6 +1,6 @@
 // Offline support: cache the whole app on install and serve it from the cache.
 // Change VERSION whenever a file changes, so installed copies pick up the update.
-const VERSION = 'ostinato-0788ef9a';
+const VERSION = 'ostinato-8372ee29';
 const PREFIX = 'ostinato-';
 const EXTRAS = `${PREFIX}extras-1a0c6fed`;
 const SHELL = [
@@ -128,6 +128,7 @@ const SHELL = [
   'library/yankee-doodle.abc',
   'models/conv.wasm',
   'models/listen.bin',
+  'models/listen2.bin',
   'vendor/abcjs.js',
 ];
 

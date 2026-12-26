@@ -11,13 +11,14 @@ const LIMB = { kick: 'K', snare: 'L', hat: 'R' };
 export const ROWS = [['hat', 'Hi-hat'], ['crash', 'Crash'], ['snare', 'Snare'], ['high', 'High tom'], ['mid', 'Mid tom'], ['low', 'Floor tom'], ['ride', 'Ride'], ['kick', 'Kick']];
 export const padOf = (voice) => (voice === 'closed' || voice === 'open' || voice === 'pedal' ? 'hat' : voice);
 /** Songs charted before toms and cymbals were told apart have three lists instead of nine. */
+const TOMS = ['high', 'mid', 'low'];
 const listsOf = (found) => Object.fromEntries(VOICES.map((v) => [v, found[v] || (v === 'closed' && found.hat) || []]));
 /** True for a song charted by the older, less able ear. */
 export const isOld = (song) => !!song.found.hat;
-/** Which ear charted a song: 3 is the one that has the drums split out first. */
-export const EAR = 3; export const isRough = (song) => song.ear !== EAR;
+/** Which ear charted a song: 3 was the first to have the drums split out for it, and 4 also hears how high each tom is. */
+export const EAR = 4; export const isRough = (song) => song.ear !== EAR;
 /** How a chart is made until you change it. */
-export const newSet = () => ({ sensitivity: 50, gap: 70, snap: 0, off: [], first: null, per: 4 });
+export const newSet = () => ({ sensitivity: 50, gap: 50, snap: 0, off: [], first: null, per: 4 });
 /** "03 - My_Song (live).mp3" as a title. */
 export const titleOf = (file) => file.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_/g, ' ').replace(/^\s*\d{1,3}\s*[-.)]\s*/, '').replace(/\s+/g, ' ').trim() || 'Untitled song';
 /** The bands that say how hard each voice was hit. */
@@ -31,12 +32,12 @@ export function peaksOf(z, n, frames, least = -4) {
 /**
  * samples: one channel. Returns { length, found, env, fps, lead }: everything needed to make a chart, small enough to keep.
  * drums: { shares, read } when the drums have been split out (see drumsplit.js and listener.js). Without it, the older ear hears the whole song at once.
- * found has, for each voice, every moment that might be a hit as [seconds, sureness in log odds, loudness].
+ * found has, for each voice, every moment that might be a hit as [seconds, sureness in log odds, loudness]. Toms also have how high they are, in octaves from 100 Hz.
  */
 export function hearSong(samples, rate, progress = () => {}, drums = null) {
-  const pic = drums ? pictures(samples, drums.shares, (p) => progress(p * 0.5)) : picture(samples, rate, (p) => progress(p * 0.3)); const { frames } = pic; const X = pic.D || pic.X; const z = drums ? drums.read(pic, (p) => progress(0.5 + p * 0.5)) : listen(pic, (p) => progress(0.3 + p * 0.7)); const N = VOICES.length; const r2 = (v) => Math.round(v * 100) / 100; const hop = Math.round(rate / FPS) / rate;
+  const pic = drums ? pictures(samples, drums.shares, (p) => progress(p * 0.5)) : picture(samples, rate, (p) => progress(p * 0.3)); const { frames } = pic; const X = pic.D || pic.X; const read = drums ? drums.read(pic, (p) => progress(0.5 + p * 0.5)) : { sure: listen(pic, (p) => progress(0.3 + p * 0.7)) }; const z = read.sure; const N = VOICES.length; const r2 = (v) => Math.round(v * 100) / 100; const hop = Math.round(rate / FPS) / rate;
   const env = new Float32Array(frames); for (let i = 2; i < frames; i++) { let s = 0; for (let b = 0; b < BANDS; b++) { const d = X[i * BANDS + b] - X[(i - 2) * BANDS + b]; if (d > 0) s += d; } env[i] = s; } const top = share(env, 0.99) || 1; for (let i = 0; i < frames; i++) env[i] = Math.min(1.2, env[i] / top) * 0.3;
-  const found = {}; VOICES.forEach((v, n) => { const [lo, hi] = LOUD[v]; found[v] = peaksOf(z, n, frames).map(([i, s, f]) => { let loud = 0; for (let b = lo; b < hi; b++) { let m = -9; for (let k = 0; k < 4; k++) m = Math.max(m, X[Math.min(frames - 1, i + k) * BANDS + b]); loud += m / (hi - lo); } const p = 1 / (1 + Math.exp(-s)); for (let q = -2; q <= 2; q++) if (env[i + q] !== undefined) env[i + q] += p * (FAMILY[v] === 'hat' ? 0.4 : 1) * (1 - Math.abs(q) / 3); return [Math.max(0, Math.round(f * hop * 1e4) / 1e4), r2(Math.min(9, s)), r2(loud)]; }); });
+  const found = {}; VOICES.forEach((v, n) => { const [lo, hi] = LOUD[v]; found[v] = peaksOf(z, n, frames).map(([i, s, f]) => { let loud = 0; for (let b = lo; b < hi; b++) { let m = -9; for (let k = 0; k < 4; k++) m = Math.max(m, X[Math.min(frames - 1, i + k) * BANDS + b]); loud += m / (hi - lo); } const p = 1 / (1 + Math.exp(-s)); for (let q = -2; q <= 2; q++) if (env[i + q] !== undefined) env[i + q] += p * (FAMILY[v] === 'hat' ? 0.4 : 1) * (1 - Math.abs(q) / 3); const x = [Math.max(0, Math.round(f * hop * 1e4) / 1e4), r2(Math.min(9, s)), r2(loud)]; if (read.pitch && TOMS.includes(v)) x.push(r2(read.pitch[i])); return x; }); });
   return { length: samples.length / rate, found, env: env.map(r2), fps: 1 / hop, lead: 0, ear: drums ? EAR : 2 };
 }
 
@@ -84,7 +85,7 @@ export const USUAL = [
  * its own, wherever they are in the song, and with where that drum usually falls. A clear hit, or a clear gap, keeps its own verdict.
  * lists: { voice: [[seconds, sureness, loudness]] }. one: the beat the first bar starts on. Returns the same with the sureness changed.
  */
-export function compare(lists, beats, { per = 4, one = 0, like = 0.35, usual = 0.12, sub = 4 } = {}) {
+export function compare(lists, beats, { per = 4, one = 0, like = 0.25, usual = 0.2, sub = 4 } = {}) {
   const W = per * sub; const bars = Math.ceil((beats.length + per) / per); const place = {}; const map = VOICES.map(() => new Float32Array(bars * W).fill(-4));
   VOICES.forEach((v, n) => { place[v] = lists[v].map(([t, s]) => { const x = (toBeat(beats, t) - one + per) * sub; const k = Math.round(x); const ok = Math.abs(x - k) < 0.34 && k >= 0 && k < bars * W; if (ok) map[n][k] = Math.max(map[n][k], Math.min(3, s)); return ok ? k : -1; }); });
   // How alike two bars are: how often they agree, spot by spot and drum by drum, about what's struck.
@@ -97,6 +98,27 @@ export function compare(lists, beats, { per = 4, one = 0, like = 0.35, usual = 0
   })]));
 }
 const MEAN = USUAL.map((u) => u.reduce((a, b) => a + b, 0) / u.length);
+/**
+ * High, mid and floor only mean something next to the other toms of the same kit. So the toms of a song are sorted together: each named drum has one
+ * pitch in the whole song, and every hit goes to the drum that suits both its own pitch and what it sounded like by itself.
+ * votes: how much the ear's own guess counts. width: how far a drum's pitch wavers, in octaves. cost: how much better the sorting must get to be worth one more drum.
+ */
+export function sortToms(lists, { votes = 0.8, width = 0.08, cost = 5, apart = 0.12, most = 5 } = {}) {
+  const even = (s) => 1 / (1 + Math.exp(-s)); const all = TOMS.flatMap((v) => lists[v].map((x) => ({ v, x }))).sort((a, b) => a.x[0] - b.x[0]); if (!all.length || all[0].x.length < 4) return pool(lists);
+  // One event for each strike, with what each name had going for it. Two toms struck together are left as they are.
+  const E = []; const out = { ...lists, high: [], mid: [], low: [] }; for (let i = 0; i < all.length;) {
+    const g = [all[i]]; i += 1; while (all[i] && all[i].x[0] - g[0].x[0] < 0.03) { g.push(all[i]); i += 1; } const by = {}; for (const q of g) if (!by[q.v] || q.x[1] > by[q.v][1]) by[q.v] = q.x; const l = TOMS.filter((v) => by[v]).sort((a, b) => by[b][1] - by[a][1]);
+    if (l.length > 1 && by[l[1]][1] > 1.5) { for (const v of l) out[v].push(by[v].slice(0, 3)); continue; }
+    const top = by[l[0]]; const miss = Math.max(1e-4, l.reduce((a, v) => a * (1 - even(by[v][1])), 1)); const sure = Math.max(top[1], Math.log((1 - miss) / miss)); const z = TOMS.map((v) => Math.max(-4, by[v]?.[1] ?? -4) * votes); const sum = Math.log(z.reduce((a, b) => a + Math.exp(b), 0)); E.push({ top, sure, pitch: top[3], w: even(top[1]), z: z.map((v) => v - sum) });
+  }
+  const clear = E.filter((e) => e.w > 0.3); const weight = clear.reduce((a, e) => a + e.w, 0); const fit = (e, k, at) => e.z[k] - Math.min(most, ((e.pitch - at) / width) ** 2 / 2); let best = null;
+  for (const set of [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]]) {
+    const start = [0.45, 0.1, -0.35]; let at = set.map((k) => { let a = start[k] * 0.3; let w = 0.3; for (const e of clear) { const q = e.w * Math.exp(e.z[k]); a += e.pitch * q; w += q; } return a / w; }); let good = 0;
+    for (let n = 0; n < 10; n++) { good = 0; const sums = at.map((m) => [m * 0.3, 0.3]); for (const e of clear) { const r = set.map((k, i) => fit(e, k, at[i])); const m = Math.max(...r); const total = r.reduce((a, b) => a + Math.exp(b - m), 0); good += e.w * (m + Math.log(total)); r.forEach((q, i) => { const g = (e.w * Math.exp(q - m)) / total; sums[i][0] += e.pitch * g; sums[i][1] += g; }); } at = sums.map(([a, w]) => a / w); }
+    if (at.some((m, i) => i && at[i - 1] - m < apart)) continue; good -= cost * set.length * Math.log(1 + weight); if (!best || good > best.good) best = { good, set, at };
+  }
+  for (const e of E) { const r = best ? best.set.map((k, i) => fit(e, k, best.at[i])) : e.z; const k = r.indexOf(Math.max(...r)); out[TOMS[best ? best.set[k] : k]].push([e.top[0], e.sure, e.top[2]]); } for (const v of TOMS) out[v].sort((a, b) => a[0] - b[0]); return out;
+}
 /**
  * When the ear is torn between two toms, each looks doubtful by itself, though it's sure enough that a tom was hit. So the evidence is added up and given to
  * the likelier one.
@@ -117,10 +139,10 @@ export function settle(lists, { stay = 1.2, span = 3 } = {}) {
   for (const v of ['closed', 'ride']) { const o = v === 'closed' ? 'ride' : 'closed'; out[v] = [...lists[v].filter((x) => swap.get(x) !== null).map((x) => (swap.has(x) ? [x[0], swap.get(x), x[2]] : x)), ...lists[o].filter((x) => swap.get(x) === null)].sort((a, b) => a[0] - b[0]); }
   return out;
 }
-/** Two hands can't play three things at once, and nobody strikes a hi-hat open and closed together. Where the ear heard that, the surer one stays. */
+/** Two hands can't play three things at once, and nobody strikes a hi-hat open and closed together. Where the ear heard that, the surer one stays. A snare's own ring can sound like a tom, so a doubtful tom on a clear snare goes. */
 export function playable(picked) {
   const all = VOICES.flatMap((v) => picked[v].map((x) => ({ v, x }))).sort((a, b) => a.x[0] - b.x[0]); const drop = new Set(); const pairs = [['closed', 'open'], ['closed', 'ride'], ['open', 'ride'], ['crash', 'ride'], ['high', 'mid'], ['mid', 'low'], ['high', 'low'], ['crash', 'open'], ['crash', 'closed']];
-  for (let i = 0; i < all.length; i++) { const g = [all[i]]; while (all[i + 1] && all[i + 1].x[0] - g[0].x[0] < 0.028) { i += 1; g.push(all[i]); } if (g.length < 2) continue; for (const [a, b] of pairs) { const p = g.find((q) => q.v === a && !drop.has(q)); const q = g.find((y) => y.v === b && !drop.has(y)); if (p && q) drop.add(p.x[1] >= q.x[1] ? q : p); } const hands = g.filter((q) => q.v !== 'kick' && !drop.has(q)).sort((a, b) => b.x[1] - a.x[1]); hands.slice(2).forEach((q) => drop.add(q)); }
+  for (let i = 0; i < all.length; i++) { const g = [all[i]]; while (all[i + 1] && all[i + 1].x[0] - g[0].x[0] < 0.028) { i += 1; g.push(all[i]); } if (g.length < 2) continue; for (const [a, b] of pairs) { const p = g.find((q) => q.v === a && !drop.has(q)); const q = g.find((y) => y.v === b && !drop.has(y)); if (p && q) drop.add(p.x[1] >= q.x[1] ? q : p); } const snare = g.find((q) => q.v === 'snare'); if (snare) for (const q of g) if (TOMS.includes(q.v) && q.x[1] < 1.5 && q.x[1] < snare.x[1]) drop.add(q); const hands = g.filter((q) => q.v !== 'kick' && !drop.has(q)).sort((a, b) => b.x[1] - a.x[1]); hands.slice(2).forEach((q) => drop.add(q)); }
   const out = Object.fromEntries(VOICES.map((v) => [v, []])); for (const q of all) if (!drop.has(q)) out[q.v].push(q.x); return out;
 }
 /** Hits we're sure enough of at this sensitivity (0 to 100), and never two closer than `gap` ms: the surer one stays. */
@@ -130,21 +152,23 @@ export function choose(list, sensitivity, gap) {
 }
 
 /** How much surer than even a voice has to be at the middle of the sensitivity slider. */
-export const BAR = { kick: 0.25, snare: 0, high: 0, mid: 0, low: -0.25, closed: 0.25, open: 0.25, crash: 0, ride: 0.75 };
-/** The same for the older ear. */
-const WAS = { kick: -0.5, snare: -0.5, high: 0.5, mid: 0.5, low: 0.5, closed: -0.5, open: 0, crash: 0, ride: 0 };
+export const BAR = { kick: -0.25, snare: -0.15, high: -0.2, mid: -0.2, low: 0.1, closed: -0.4, open: -0.1, crash: -0.35, ride: 0.6 };
+/** The same for the older ears. */
+const THEN = { kick: 0.25, snare: 0, high: 0, mid: 0, low: -0.25, closed: 0.25, open: 0.25, crash: 0, ride: 0.75 }; const WAS = { kick: -0.5, snare: -0.5, high: 0.5, mid: 0.5, low: 0.5, closed: -0.5, open: 0, crash: 0, ride: 0 };
 /** Which half beat of eight a bar of four starts on, from how well every hit fits where drummers usually play. */
 export function findOne(picked, beats) {
   const best = Array(8).fill(0); VOICES.forEach((v, n) => { for (const [t, s] of picked[v]) { const x = toBeat(beats, t) * 4; const r = Math.round(x); if (Math.abs(x - r) > 0.3) continue; const w = Math.min(1, 0.4 + s * 0.2); for (let p = 0; p < 8; p++) best[p] += w * (USUAL[n][(((r - p * 2) % 16) + 16) % 16] - MEAN[n]); } }); return best;
 }
+/** Where a drum's hits come through very clearly, a doubtful one is probably not a hit, so the bar goes up. */
+export const wary = (list) => { const l = list.map((x) => x[1]).filter((s) => s > 0.5); return l.length > 7 ? 0.6 * Math.max(0, Math.min(2.5, median(l) - 2)) : 0; };
 /**
  * song: what hearSong returned, plus { bpm, beats }. Returns { hits, beats, bpm, bars, grid, first, length, sub }.
  * Each hit has its `voice` (which drum or cymbal), `pad` (the same with the hi-hat as one), and `drum` (its family, for keyboards).
  * `beat` on each hit is its time in the recording counted at a steady `bpm`, which is what drill.js expects. `bar` and `step` follow the band, `sub` steps to a beat.
  * snap: 0 leaves hits where they were heard, 2 is eighths, 3 triplets, 4 sixteenths. per: beats in a bar. first: where the first bar starts, in half beats, or null to work it out. off: pads to leave out.
  */
-export function makeChart(song, { sensitivity = 50, gap = 70, snap = 0, off = [], first = null, per = 4, like, usual, habit } = {}) {
-  const { bpm } = song; let { beats } = song; const old = isOld(song); const rough = isRough(song); const bar = rough ? WAS : BAR; const all = listsOf(song.found); const lists = old ? all : pool(rough ? all : settle(all, habit)); const three = suitSnap(song) === 3; const pick = (l) => Object.fromEntries(VOICES.map((v) => [v, choose(l[v], sensitivity - (old ? 0 : bar[v] * 14 + 7), gap)])); let picked = pick(lists);
+export function makeChart(song, { sensitivity = 50, gap = 50, snap = 0, off = [], first = null, per = 4, like, usual, habit, toms } = {}) {
+  const { bpm } = song; let { beats } = song; const old = isOld(song); const split = song.ear > 2; const bar = !split ? WAS : isRough(song) ? THEN : BAR; const all = listsOf(song.found); const lists = old ? all : split ? sortToms(settle(all, habit), toms) : pool(all); const three = suitSnap(song) === 3; const pick = (l) => Object.fromEntries(VOICES.map((v) => [v, choose(l[v], sensitivity - (old ? 0 : (bar[v] + (bar === BAR ? wary(l[v]) : 0)) * 14 + 7), gap)])); let picked = pick(lists);
   // The grid sits where the hits do.
   const offs = VOICES.flatMap((v) => (FAMILY[v] === 'hat' ? [] : picked[v])).map(([t]) => { const x = toBeat(beats, t) * 4; return (x - Math.round(x)) / 4; }); const nudge = (median(offs) * 60) / bpm; if (Math.abs(nudge) < 0.04) beats = beats.map((b) => b + nudge);
   // Bars start where the kick is and the snare isn't. The beat can also be half a beat out, so both are tried.

@@ -132,34 +132,40 @@ Every piece in `library/` is in the public domain. The files are ABC, and each o
 
 ## How a song becomes a chart
 
-Everything happens in the browser, in a worker. A song of three and a half minutes took 13 seconds on the four-core computer it was measured on. A phone takes longer.
+Everything happens in the browser, in a worker. A song of three and a half minutes took 16 seconds on the four-core computer it was measured on. A phone takes longer.
 
-1. The drums are split out first. A copy of [Spleeter](https://github.com/deezer/spleeter)'s drum network works out how much of every pitch, at every moment, is drums. It's 10 MB, and it's downloaded once, the first time you add a song.
+1. The drums are split out first. A copy of [Spleeter](https://github.com/deezer/spleeter)'s drum network works out how much of every pitch, at every moment, is drums, from the left and right of the recording. It's 10 MB, and it's downloaded once, the first time you add a song.
 2. The song and its drums each become a picture: 64 bands of pitch, 100 times a second. Each is scaled, so a quiet file looks like a loud one.
-3. A smaller network sees both pictures, with two thirds of a second on either side of each moment. It says how likely each of nine sounds is: kick, snare, high tom, mid tom, floor tom, closed hi-hat, open hi-hat, crash and ride. Its numbers are in `models/listen.bin` (0.5 MB).
+3. Two smaller networks see both pictures, with up to a second and a third on either side of each moment, and their answers are averaged. They say how likely each of nine sounds is: kick, snare, high tom, mid tom, floor tom, closed hi-hat, open hi-hat, crash and ride. One also says how high each tom is, and the toms of the whole song are then sorted by that. Their numbers are in `models/listen.bin` and `models/listen2.bin` (1.6 MB).
 4. The tempo comes from how the hits repeat, and the beats follow a band that speeds up or slows down. Bar 1 goes where the hits best fit the way drummers usually play.
-5. Doubtful hits are checked on a grid of sixteenths against the most similar bars in the song, and a little against where that drum usually falls. If it can't tell hi-hat from ride, the strikes around it decide, because drummers stay on one for a while. Clear hits and clear gaps are left alone, so fills stay.
+5. Doubtful hits are checked on a grid of sixteenths against the most similar bars in the song, and a little against where that drum usually falls. If it can't tell hi-hat from ride, the strikes around it decide, because drummers stay on one for a while. Clear hits and clear gaps are left alone, so fills stay. Where a drum comes through very clearly, a doubtful hit on it is distrusted.
 6. Two hands can't play three things at once, so if it hears that, the least likely one goes.
 
-How well does it do? It was scored on 76 performances by drummers, on kits that it never heard in training, and none of them were used to tune it. The first number is how many of the real hits it found on the right line. The second is how many wrong hits it added for every 100 real ones.
+How well does it do? It was scored on performances and kits that it never heard in training, and none of these songs were used to tune it. The first number is how many of the real hits it found on the right line. The second is how many wrong hits it added for every 100 real ones.
+
+These 66 songs have a sampled acoustic kit, with a band as loud as the drums. A third of them are real recordings with their own drums split out, a third are made-up bands with piano and guitar, and a third are full of fast fills.
+
+| | Kick | Snare | High tom | Mid tom | Floor tom | Closed hi-hat | Open hi-hat | Crash | Ride |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Now | 89, 5 | 81, 8 | 40, 13 | 38, 77 | 68, 11 | 88, 4 | 57, 25 | 83, 15 | 91, 17 |
+| The version before | 82, 4 | 78, 13 | 22, 15 | 32, 141 | 67, 25 | 70, 5 | 48, 49 | 75, 21 | 83, 19 |
+
+These 76 were played by drummers on electronic kits, over real music.
 
 | | Kick | Snare | Closed hi-hat | Open hi-hat | Crash | Ride | Any tom |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Over real music, as loud as the drums | 85, 2 | 81, 3 | 94, 9 | 52, 9 | 68, 14 | 67, 5 | 79, 13 |
-| Hard: louder music, often with singing or a shaker | 77, 4 | 76, 3 | 86, 9 | 46, 12 | 60, 15 | 60, 4 | 61, 25 |
+| As loud as the drums | 90, 5 | 80, 1 | 97, 14 | 51, 10 | 71, 16 | 72, 4 | 73, 8 |
+| The version before | 85, 2 | 81, 3 | 94, 9 | 52, 9 | 68, 14 | 67, 5 | 79, 13 |
+| Hard: louder music, often with singing or a shaker | 83, 7 | 75, 2 | 91, 14 | 46, 16 | 60, 14 | 61, 3 | 50, 14 |
+| The version before | 77, 4 | 76, 3 | 86, 9 | 46, 12 | 60, 15 | 60, 4 | 61, 25 |
 
-Before the drums were split out first, with the older network, the same songs gave this:
+In made-up bands with a piano and guitar but no drums at all, it still writes about 70 hits a minute. The version before wrote about 145.
 
-| | Kick | Snare | Closed hi-hat | Open hi-hat | Crash | Ride | Any tom |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Over real music, as loud as the drums | 91, 17 | 81, 8 | 93, 12 | 49, 6 | 57, 18 | 57, 7 | 66, 10 |
-| Hard: louder music, often with singing or a shaker | 83, 17 | 76, 15 | 79, 38 | 37, 10 | 38, 10 | 49, 25 | 42, 58 |
-
-Most of what it misses on the kick and snare is played very quietly. Which tom it was is much harder than whether it was a tom: a high tom is often put down as a mid tom, so over real music it wrote more wrong mid toms than there were real ones. Half the open hi-hats are written as closed or missed. The tempo was right in about eight songs out of ten, and bar 1 in about half. The sliders and the bar line buttons are there for the rest.
+So it isn't a transcription to trust note for note. Quiet snares and kicks are what it misses most. A mid tom is often put down as a high tom, or the other way round. About half the open hi-hats are written as closed or missed. The tempo was right in about eight songs out of ten, and bar 1 in about half. The sliders and the bar line buttons are there for the rest.
 
 The labels in the dataset are up to 120 ms off in some recordings. The shift was measured from the sound and corrected, before training and before scoring.
 
-The network was trained on recordings from the [Expanded Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/e-gmd) by Google (CC BY 4.0), on drum parts from the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) (CC BY 4.0) played through other sampled kits, among them [AVL Drumkits](https://github.com/x42/avldrums.lv2), and on made-up rock drumming with more crashes and tom fills than those have. Some had a pretend band mixed in, partly from [NSynth](https://magenta.tensorflow.org/datasets/nsynth) notes (CC BY 4.0). Others were laid over real music with its own drums split out, taken from free games: Frets on Fire, Warzone 2100, Nexuiz, UFO: Alien Invasion, Hedgewars, Endgame: Singularity, Extreme Tux Racer and a few more. Then everything went through the splitter, so the network learned from drums with the same marks on them that yours will have. Many were spoiled on purpose first, to sound like bad files. None of that audio is in this repository.
+The networks were trained on recordings from the [Expanded Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/e-gmd) by Google (CC BY 4.0), on drum parts from the [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) (CC BY 4.0) played through other sampled kits, among them [AVL Drumkits](https://github.com/x42/avldrums.lv2), and on made-up rock drumming with more crashes and tom fills than those have. The newer one also learned from sampled acoustic kits, mixed, matched and retuned: [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums) (both CC0), and several kits from [Hydrogen](http://hydrogen-music.org). The acoustic kit in the test is the [Salamander Drumkit](https://github.com/studiorack/salamander-drumkit) by Alexander Holm (CC BY-SA 3.0), which was kept out of training. Some had a pretend band mixed in, partly from [NSynth](https://magenta.tensorflow.org/datasets/nsynth) notes (CC BY 4.0). Others were laid over real music with its own drums split out, taken from free games: Frets on Fire, Warzone 2100, Nexuiz, UFO: Alien Invasion, Hedgewars, Endgame: Singularity, Extreme Tux Racer and a few more. Then everything went through the splitter, so the networks learned from drums with the same marks on them that yours will have. Many were spoiled on purpose first, to sound like bad files. None of that audio is in this repository.
 
 Spleeter is by Deezer, under the MIT licence in `models/split/LICENSE-spleeter.txt`. Only its drum network is here, with its numbers rounded to a quarter of the size.
 
@@ -173,7 +179,7 @@ js/follow.js      matching what you play to the music, scoring, history (tested)
 js/drill.js       the same for sticking patterns and songs (tested)
 js/hearsong.js    a recording to a drum chart, slowing down (tested)
 js/drumsplit.js   splits the drums out of a song (tested)
-js/listener.js    the network that hears each drum (tested)
+js/listener.js    the networks that hear each drum (tested)
 js/splitter.js, splitworker.js, hearworker.js   the same work, off the page
 js/drumnet.js     the pictures of sound, and an older network for when the splitter can't be downloaded
 js/drumears.js    the older network's numbers
