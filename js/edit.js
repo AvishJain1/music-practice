@@ -12,7 +12,7 @@ const hitOf = (chart, bar, n) => { const t = Math.max(0, Math.round((n.t ?? time
 /** One bar of a chart, as { notes: [{ voice, tick, level, t, sure }], divs: [parts for each beat] }. A drum is written once at each place. */
 export function takeBar(chart, bar) {
   const seen = new Set(); const notes = []; for (const x of chart.hits) { if (x.bar !== bar) continue; const tick = Math.round((x.step * TICKS) / chart.sub); const k = `${x.voice}${tick}`; if (seen.has(k)) continue; seen.add(k); notes.push({ voice: x.voice, tick, level: x.accent ? 1 : x.level, t: x.t, ...(x.mine ? {} : { sure: x.sure }) }); }
-  return { notes, divs: Array.from({ length: chart.per }, (_, i) => chart.divs[bar * chart.per + i] || chart.sub) };
+  return { notes, divs: Array.from({ length: chart.per }, (_, i) => { const d = chart.divs[bar * chart.per + i] || chart.sub; return d === 2 ? 4 : d; }) };
 }
 /** What to keep of a bar that was changed: where it is in the recording, and all that's in it. */
 export const keepBar = (chart, bar, { notes, divs }) => ({ from: chart.bars[bar], to: lasts(chart, bar), per: chart.per, notes, divs });

@@ -44,10 +44,11 @@ function sticks({ notes, step }, X, sub, dir, six, whole) {
 }
 /**
  * p: { hits: [{ bar, step, voice, accent, level, hand }], beats, sub, bars, divs }. `divs` has the beats that aren't in `sub` parts, by their number in the song. `beats` in a bar. from/to: which bars. wide: how many to a line.
+ * With divs, bars are as wide as the quickest beat shown needs, so notes never touch.
  * Every note is a group with data-h, its place in p.hits, so it can be lit and marked.
  */
 export function drumStaff(p, { from = 0, to = p.bars, wide = 2, id = 'pat', numbers = true } = {}) {
-  const lines = []; for (let b = from; b < to; b += wide) lines.push(Array.from({ length: Math.min(wide, to - b) }, (_, k) => b + k)); const steps = p.beats * p.sub; const BAR = Math.max(230, Math.min(520, steps * 25 + 34)); const PAD = 62; const W = PAD + BAR * wide; const byBar = new Map(); p.hits.forEach((x, i) => { if (!byBar.has(x.bar)) byBar.set(x.bar, []); byBar.get(x.bar).push({ ...x, i }); }); const [n4, d4] = timeOf(p.beats, p.sub);
+  const lines = []; for (let b = from; b < to; b += wide) lines.push(Array.from({ length: Math.min(wide, to - b) }, (_, k) => b + k)); const steps = p.beats * p.sub; const most = p.divs ? Math.max(4, ...Array.from({ length: (to - from) * p.beats }, (_, i) => p.divs[from * p.beats + i] || 0)) : 0; const room = Math.max(steps, p.beats * most); const BAR = Math.max(230, Math.min(most > 4 ? 660 : 520, room * 25 + 34)); const PAD = 62; const W = PAD + BAR * wide; const byBar = new Map(); p.hits.forEach((x, i) => { if (!byBar.has(x.bar)) byBar.set(x.bar, []); byBar.get(x.bar).push({ ...x, i }); }); const [n4, d4] = timeOf(p.beats, p.sub);
   return h`<div class="dstaff" id="${id}">${lines.map((row, r) => h`<svg viewBox="0 0 ${W} ${TALL}" role="group" aria-label="Bars ${row[0] + 1} to ${row.at(-1) + 1}">${[0, 2, 4, 6, 8].map((q) => h`<line class="ln" x1="0" x2="${PAD + BAR * row.length}" y1="${Y(q)}" y2="${Y(q)}"/>`)}
     <rect class="clef" x="12" y="${Y(2)}" width="4.4" height="${GAP * 2}"/><rect class="clef" x="20" y="${Y(2)}" width="4.4" height="${GAP * 2}"/>${r ? '' : h`<text class="sig" x="43" y="${Y(4) - 2}">${n4}</text><text class="sig" x="43" y="${Y(8) - 2}">${d4}</text>`}
     ${row.map((b, k) => { const x0 = PAD + k * BAR; const X = (s) => x0 + 20 + (s / steps) * (BAR - 26); const mine = byBar.get(b) || []; const divs = p.divs ? Array.from({ length: p.beats }, (_, i) => p.divs[b * p.beats + i] || p.sub) : null; const { hands, feet } = layBar(mine, p.beats, p.sub, divs); const six = (g) => !!divs && g.sub === 6;

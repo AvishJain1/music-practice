@@ -4,7 +4,7 @@ import { TICKS, divide, settleBeats } from '../js/grid.js';
 import { EAR, findPulse, makeChart, newSet, retime, isRough, suitSnap } from '../js/hearsong.js';
 import { maybes, turned, barPicture } from '../js/pulse.js';
 import { HOW, timeAt, takeBar, keepBar, withEdits, putBar, press, divideBeat, copyOf } from '../js/edit.js';
-import { barsIn } from '../js/charteditor.js';
+import { drumStaff } from '../js/drumstaff.js'; import { barsIn } from '../js/charteditor.js';
 
 /** A song as the ear leaves it. hits: [voice, beat] of one bar, played `bars` times. */
 function played(bpm, hits, bars = 16, ear = EAR) {
@@ -52,3 +52,14 @@ test('pressing adds, takes out and makes louder', () => {
 });
 test('a beat in other parts keeps its notes, each once', () => { const x = { divs: [4, 4, 4, 4], notes: [0, 6, 12, 18, 24].map((tick) => ({ voice: 'snare', tick, level: 0.7, t: tick })) }; const y = divideBeat(x, 0, 3); assert.deepEqual(y.divs, [3, 4, 4, 4]); assert.ok(y.notes.every((n) => n.tick >= 24 || n.tick % 8 === 0)); assert.equal(new Set(y.notes.map((n) => n.tick)).size, y.notes.length); assert.equal(y.notes.at(-1).tick, 24); assert.ok(copyOf(x).notes.every((n) => n.t === undefined)); });
 test('bars are typed as people write them', () => { assert.deepEqual(barsIn('5-8', 20), [4, 5, 6, 7]); assert.deepEqual(barsIn('3, 1 7', 20), [0, 2, 6]); assert.deepEqual(barsIn('18–25', 20), [17, 18, 19]); assert.deepEqual(barsIn('chorus', 20), []); assert.deepEqual(barsIn('0', 20), []); });
+
+const at = (c, b) => c.hits.filter((x) => x.bar === b).map((x) => `${x.voice}@${Math.round((x.step * TICKS) / c.sub)}`).sort();
+const FILL = [['kick', 0], ['snare', 1], ['closed', 0], ['closed', 0.5], ['closed', 1], ['closed', 1.5], ...['snare', 'high', 'snare', 'snare', 'low', 'low', 'snare', 'low'].map((v, i) => [v, 2 + i / 4])];
+test('snapping to eighths keeps sixteenths: snare, tom, snare is never snare with tom, snare', () => {
+  for (const bpm of [100, 150]) { const s = played(bpm, FILL); const want = at(makeChart(s), 5); assert.equal(want.length, FILL.length); for (const snap of [2, 4]) { const c = makeChart(s, { ...newSet(), snap }); assert.deepEqual(at(c, 5), want, `${bpm}, ${snap}`); assert.equal(c.hits.length, makeChart(s).hits.length); } }
+});
+test('snapping to eighths still tidies plain eighths', () => { const s = played(120, ROCK); for (const v of ['closed', 'snare']) s.found[v].forEach((x, i) => { x[0] += (i % 3 - 1) * 0.02; }); const c = makeChart(s, { ...newSet(), snap: 2 }); assert.deepEqual(c.divs, {}); assert.ok(c.hits.every((x) => Number.isInteger(x.step))); });
+test('a chart snapped to eighths can still be given sixteenths by hand', () => { const s = played(120, ROCK); const c = makeChart(s, { ...newSet(), snap: 2 }); assert.deepEqual(takeBar(c, 4).divs, [4, 4, 4, 4]); const d = withEdits(c, [keepBar(c, 4, press(takeBar(c, 4), 'snare', 18))]); assert.ok(at(d, 4).includes('snare@18')); assert.equal(d.divs[4 * d.per], 4); });
+test('notes next to each other never touch on the staff', () => {
+  for (const [sub, n, divs] of [[4, 4, {}], [2, 4, { 0: 4, 1: 4, 2: 4, 3: 4 }], [4, 8, { 0: 8, 1: 8, 2: 8, 3: 8 }], [4, 6, { 0: 6, 1: 6, 2: 6, 3: 6 }]]) { const hits = Array.from({ length: n * 4 }, (_, i) => ({ bar: 0, step: (i * sub) / n, voice: 'snare', level: 0.7 })); const x = [...drumStaff({ hits, beats: 4, sub, bars: 1, divs }).html.matchAll(/<ellipse class="hd" cx="([\d.]+)"/g)].map((m) => +m[1]); assert.equal(x.length, n * 4); x.forEach((v, i) => assert.ok(!i || v - x[i - 1] > 13, `${sub}, ${n}: ${v - x[i - 1]}`)); }
+});

@@ -29,7 +29,7 @@ test('more sensitivity never loses a hit, and none are closer than the gap', () 
   assert.deepEqual(choose([[1, 2, 0], [1.03, 5, 0], [1.2, -3, 0], [2, 0, 0]], 50, 70).map((x) => x[0]), [1.03, 2]);
 });
 test('snapping puts every hit on the grid, and leaves it close to where it was', () => {
-  for (const snap of [2, 3, 4]) for (const x of makeChart(heard, { snap }).hits) { const i = chart.grid.findLastIndex((g) => g <= x.t + 1e-3); const at = ((x.t - chart.grid[i]) / (chart.grid[i + 1] - chart.grid[i])) * snap; assert.ok(Math.abs(at - Math.round(at)) < 0.02, `${snap}: ${at}`); } found(makeChart(heard, { snap: 4 }), one.truth);
+  for (const snap of [2, 3, 4]) for (const x of makeChart(heard, { snap }).hits) { const i = chart.grid.findLastIndex((g) => g <= x.t + 1e-3); const at = ((x.t - chart.grid[i]) / (chart.grid[i + 1] - chart.grid[i])); assert.ok([snap, 3, 4, 6, 8].some((n) => Math.abs(at * n - Math.round(at * n)) < 0.02), `${snap}: ${at}`); } found(makeChart(heard, { snap: 4 }), one.truth);
   assert.equal(suitSnap(heard), 4); const even = Array.from({ length: 40 }, (_, i) => i / 2); assert.ok(fitOf(even.map((b, i) => b + (i % 3 ? 0.125 : 0)), even, 4) > 0.95); assert.ok(fitOf(even.map((b, i) => b + [0, 1, 2][i % 3] / 6), even, 3) > 0.95);
 });
 test('you choose which drums to play', () => { const c = makeChart(heard, { off: ['hat', 'crash', 'ride'] }); assert.ok(c.hits.length && c.hits.every((x) => !['hat', 'crash', 'ride'].includes(x.pad))); assert.deepEqual([...new Set(chart.hits.map((x) => x.part))].sort(), ['K', 'L', 'R']); });

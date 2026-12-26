@@ -145,7 +145,7 @@ Everything happens in the browser, in a worker. A song of three and a half minut
 7. The whole song gets a second look. The kit is the same all the way through, so every hit is compared with the others in that song, and hits that sound alike are read alike. That's how it learns what this snare sounds like with a hi-hat and without.
 8. A small network then judges each hit with everything around it: what's struck with it, what comes a sixteenth, an eighth, a beat and a bar either side, where it falls, and what the drummer does in the rest of the song. It's in `js/judge.js`, and it learned from 1,700 practice songs that the first two networks had never heard.
 9. Two hands can't play three things at once, so if it hears that, the least likely one goes.
-10. Each beat is then written in whatever it was played in: sixteenths, triplets, or six or eight to a beat in a fast fill (`js/grid.js`). Two hits that were heard apart aren't meant to end up in the same place.
+10. Each beat is then written in whatever it was played in: sixteenths, triplets, or six or eight to a beat in a fast fill (`js/grid.js`). Two hits that were heard apart aren't meant to end up in the same place. Snapping to 8ths tidies the rest and leaves quicker notes as they are.
 
 To check the first step by ear, tick **Drums only** on a song's page. It plays exactly what was split out for the networks to listen to, and it can be turned on and off while the song plays. If you can hear a piano in there, the splitter let it through.
 
