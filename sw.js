@@ -1,6 +1,6 @@
 // Offline support: cache the whole app on install and serve it from the cache.
 // Change VERSION whenever a file changes, so installed copies pick up the update.
-const VERSION = 'ostinato-bbc2625b';
+const VERSION = 'ostinato-8796de89';
 const PREFIX = 'ostinato-';
 const EXTRAS = `${PREFIX}extras-1a0c6fed`;
 const SHELL = [
@@ -15,6 +15,7 @@ const SHELL = [
   'icons/icon.svg',
   'js/app.js',
   'js/audio.js',
+  'js/charteditor.js',
   'js/charts.js',
   'js/clock.js',
   'js/dates.js',
@@ -26,9 +27,11 @@ const SHELL = [
   'js/drumstaff.js',
   'js/ear-worklet.js',
   'js/ear.js',
+  'js/edit.js',
   'js/ekit.js',
   'js/follow.js',
   'js/free.js',
+  'js/grid.js',
   'js/grooves.js',
   'js/hearsong.js',
   'js/hearworker.js',
@@ -46,6 +49,8 @@ const SHELL = [
   'js/pitch.js',
   'js/play.js',
   'js/practice.js',
+  'js/pulse.js',
+  'js/pulsenet.js',
   'js/rhythm.js',
   'js/rudiments.js',
   'js/runs.js',

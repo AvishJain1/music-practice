@@ -363,6 +363,7 @@ $('#main').addEventListener('click', (e) => {
 $('#main').addEventListener('pointerdown', (e) => { const p = e.target.closest('[data-pad]'); if (p) { e.preventDefault(); playPad(p.dataset.pad); } });
 $('#main').addEventListener('change', (e) => { if ('count' in e.target.dataset) store.update((s) => { s.groove.countIn = e.target.checked; }); });
 document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'z' && !isTyping(e) && !$('dialog[open]') && deep()?.undo?.(e)) { e.preventDefault(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || (isTyping(e) && !e.target.matches?.('[type=checkbox]')) || $('dialog[open]')) return;
   if (deep()?.key?.(e)) { e.preventDefault(); return; }
   if (e.key === ' ' && !e.target.closest?.('button, a')) { e.preventDefault(); toggle(); }
