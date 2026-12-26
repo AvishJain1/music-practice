@@ -141,6 +141,8 @@ Everything happens in the browser, in a worker. A song of three and a half minut
 5. Doubtful hits are checked on a grid of sixteenths against the most similar bars in the song, and a little against where that drum usually falls. If it can't tell hi-hat from ride, the strikes around it decide, because drummers stay on one for a while. Clear hits and clear gaps are left alone, so fills stay. Where a drum comes through very clearly, a doubtful hit on it is distrusted.
 6. Two hands can't play three things at once, so if it hears that, the least likely one goes.
 
+To check the first step by ear, tick **Drums only** on a song's page. It plays exactly what was split out for the networks to listen to, and it can be turned on and off while the song plays. If you can hear a piano in there, the splitter let it through.
+
 How well does it do? It was scored on performances and kits that it never heard in training, and none of these songs were used to tune it. The first number is how many of the real hits it found on the right line. The second is how many wrong hits it added for every 100 real ones.
 
 These 66 songs have a sampled acoustic kit, with a band as loud as the drums. A third of them are real recordings with their own drums split out, a third are made-up bands with piano and guitar, and a third are full of fast fills.

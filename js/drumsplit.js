@@ -50,3 +50,17 @@ export function cutPiece(samples, piece) { const from = (piece * STEP - EDGE) * 
 export function splitPiece(split, left, right = null) { const loud = new Float32Array(FRAMES * BINS * 2); loudness(left, loud, 0); if (right) loudness(right, loud, 1); else for (let i = 0; i < loud.length; i += 2) loud[i + 1] = loud[i]; const y = split(loud); const out = new Uint8Array(STEP * BINS); for (let i = 0; i < out.length; i++) out[i] = Math.round(y[EDGE * BINS + i] * 255); return out; }
 /** The pieces of a song put together: a row for every moment, 1024 pitches in each. */
 export function joinPieces(samples, pieces) { const rows = framesOf(samples); const out = new Uint8Array(rows * BINS); pieces.forEach((p, i) => out.set(p.subarray(0, Math.min(p.length, (rows - i * STEP) * BINS)), i * STEP * BINS)); return out; }
+/**
+ * The sound of the drums alone, as the splitter hears them, so you can check its work by ear. sides: one or two channels at 44100 samples a second. shares: what joinPieces gave.
+ * The shares stop at 11 kHz. Above that, each moment gets the share of the pitches just below.
+ */
+export function drumsOnly(sides, shares, progress = () => {}) {
+  const n = WINDOW; const fft = createFft(n); const win = new Float32Array(n).map((_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n)); const re = new Float32Array(n); const im = new Float32Array(n); const [L, R] = sides; const out = sides.map((x) => new Float32Array(x.length)); const rows = Math.min(framesOf(L), shares.length / BINS); const top = BINS - 256;
+  // Left and right go through each transform together, one as the real part and one as the imaginary. Four windows overlap everywhere, and squared they add up to 1.5.
+  for (let r = 0; r < rows; r++) {
+    const from = r * HOP - n / 2; const at = r * BINS; for (let i = 0; i < n; i++) { re[i] = (L[from + i] || 0) * win[i]; im[i] = R ? (R[from + i] || 0) * win[i] : 0; } fft(re, im);
+    let high = 0; for (let k = top; k < BINS; k++) high += shares[at + k]; high /= 256; for (let k = 0; k <= n / 2; k++) { const s = (k < BINS ? shares[at + k] : high) / 255; re[k] *= s; im[k] *= s; if (k && k < n / 2) { re[n - k] *= s; im[n - k] *= s; } }
+    fft(im, re); for (let i = Math.max(0, -from); i < n && from + i < L.length; i++) { const w = win[i] / n / 1.5; out[0][from + i] += re[i] * w; if (R) out[1][from + i] += im[i] * w; } if (r % 256 === 0) progress(r / rows);
+  }
+  return out;
+}

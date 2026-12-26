@@ -1,6 +1,6 @@
 // The splitter and the listener that uses it, run on a made-up band whose drums we know.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { loadMaths, createSplitter, cutPiece, splitPiece, joinPieces, piecesOf, framesOf, STEP } from '../js/drumsplit.js';
+import { drumsOnly, loadMaths, createSplitter, cutPiece, splitPiece, joinPieces, piecesOf, framesOf, STEP } from '../js/drumsplit.js';
 import { createEars, pairEars } from '../js/listener.js'; import { hearSong, findPulse, makeChart, isRough, EAR } from '../js/hearsong.js'; import { band, compare } from './hearsong.test.mjs';
 const read = (f) => { const b = readFileSync(new URL(`../models/${f}`, import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const split = createSplitter(await loadMaths(read('conv.wasm')), read('split/drums.bin')); const ears = pairEars(createEars(await loadMaths(read('conv.wasm')), read('listen.bin')), createEars(await loadMaths(read('conv.wasm')), read('listen2.bin')));
@@ -19,4 +19,12 @@ test('left and right are split together, and a song with one channel is the same
   const cut = cutPiece(x, 0); const one = pieces[0]; const both = splitPiece(split, cut, cut); let far = 0; for (let i = 0; i < one.length; i++) far = Math.max(far, Math.abs(one[i] - both[i])); assert.equal(far, 0);
   // All on the left: the drums are still found, and the share isn't halved.
   const left = splitPiece(split, cut, new Float32Array(cut.length)); const sum = (l) => l.reduce((a, b) => a + b, 0); assert.ok(sum(left) > sum(one) * 0.7, `${sum(left)} ${sum(one)}`);
+});
+
+test('the drums can be heard by themselves', () => {
+  // With every share full, the sound comes back as it was, on the right side. With none, there's silence.
+  const y = x.map((v, i) => v * 0.5 * Math.sin(i / 9000)); const all = drumsOnly([x, y], new Uint8Array(shares.length).fill(255)); let far = 0; for (let i = 0; i < x.length; i++) far = Math.max(far, Math.abs(all[0][i] - x[i]), Math.abs(all[1][i] - y[i])); assert.ok(far < 1e-3, `off by ${far}`); assert.ok(drumsOnly([x], new Uint8Array(shares.length))[0].every((v) => v === 0));
+  // With the real shares, the snare is still there, less the bass under it, and the band between the drums has gone quiet.
+  const [d] = drumsOnly([x], shares); assert.equal(d.length, x.length); const loud = (l, t, len) => { let s = 0; const a = Math.round(t * 44100); const n = Math.round(len * 44100); for (let i = a; i < a + n; i++) s += l[i] ** 2; return Math.sqrt(s / n); };
+  const kept = (times, len) => times.reduce((a, t) => a + loud(d, t, len), 0) / times.reduce((a, t) => a + loud(x, t, len), 0); const hits = kept(truth.snare, 0.05); const gaps = kept(truth.hat.map((t) => t + 0.17), 0.06); assert.ok(hits > 0.4 && gaps < hits / 3, `hits ${hits}, gaps ${gaps}`);
 });
