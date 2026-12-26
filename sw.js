@@ -1,6 +1,6 @@
 // Offline support: cache the whole app on install and serve it from the cache.
 // Change VERSION whenever a file changes, so installed copies pick up the update.
-const VERSION = 'ostinato-0f6b5b2b';
+const VERSION = 'ostinato-bbc2625b';
 const PREFIX = 'ostinato-';
 const EXTRAS = `${PREFIX}extras-1a0c6fed`;
 const SHELL = [
@@ -35,6 +35,8 @@ const SHELL = [
   'js/icons.js',
   'js/idb.js',
   'js/inputs.js',
+  'js/judge.js',
+  'js/judgenet.js',
   'js/kit.js',
   'js/kitsheet.js',
   'js/library.js',
@@ -49,6 +51,7 @@ const SHELL = [
   'js/runs.js',
   'js/scales.js',
   'js/score.js',
+  'js/secondlook.js',
   'js/shelf.js',
   'js/songs.js',
   'js/splitter.js',

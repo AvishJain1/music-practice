@@ -140,31 +140,37 @@ Everything happens in the browser, in a worker. A song of three and a half minut
 4. The tempo comes from how the hits repeat, and the beats follow a band that speeds up or slows down. Bar 1 goes where the hits best fit the way drummers usually play.
 5. Doubtful hits are checked on a grid of sixteenths against the most similar bars in the song, and a little against where that drum usually falls. If it can't tell hi-hat from ride, the strikes around it decide, because drummers stay on one for a while. Clear hits and clear gaps are left alone. Where a drum comes through very clearly, a doubtful hit on it is distrusted.
 6. Fills get their own rule, because they're the bars least like the rest and every other hit in them can be soft. A doubtful snare or tom counts for more when it's evenly in line with the hits around it. And if it can't tell a snare from a tom, the likelier one gets the evidence for both.
-7. Two hands can't play three things at once, so if it hears that, the least likely one goes.
+7. The whole song gets a second look. The kit is the same all the way through, so every hit is compared with the others in that song, and hits that sound alike are read alike. That's how it learns what this snare sounds like with a hi-hat and without.
+8. A small network then judges each hit with everything around it: what's struck with it, what comes a sixteenth, an eighth, a beat and a bar either side, where it falls, and what the drummer does in the rest of the song. It's in `js/judge.js`, and it learned from 1,700 practice songs that the first two networks had never heard.
+9. Two hands can't play three things at once, so if it hears that, the least likely one goes.
 
 To check the first step by ear, tick **Drums only** on a song's page. It plays exactly what was split out for the networks to listen to, and it can be turned on and off while the song plays. If you can hear a piano in there, the splitter let it through.
 
-How well does it do? It was scored on performances and kits that it never heard in training, and none of these songs were used to tune it. The first number is how many of the real hits it found on the right line. The second is how many wrong hits it added for every 100 real ones.
+How well does it do? It was scored on performances and kits that no network heard in training. The first number is how many of the clear hits it found on the right line. The second is how many wrong hits it added for every 100 real ones. How sure it has to be of each drum was set by hand with these songs in view, so expect a little less from yours.
 
 These 66 songs have a sampled acoustic kit, with a band as loud as the drums. A third of them are real recordings with their own drums split out, a third are made-up bands with piano and guitar, and a third are full of fast fills.
 
 | | Kick | Snare | High tom | Mid tom | Floor tom | Closed hi-hat | Open hi-hat | Crash | Ride |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Now | 89, 5 | 81, 8 | 40, 13 | 38, 77 | 68, 11 | 88, 4 | 57, 25 | 83, 15 | 91, 17 |
-| The version before | 82, 4 | 78, 13 | 22, 15 | 32, 141 | 67, 25 | 70, 5 | 48, 49 | 75, 21 | 83, 19 |
+| Now | 90, 8 | 97, 18 | 70, 32 | 38, 59 | 83, 32 | 97, 10 | 63, 16 | 88, 18 | 89, 30 |
+| The version before | 91, 7 | 94, 16 | 46, 24 | 45, 118 | 76, 23 | 92, 7 | 62, 28 | 85, 16 | 91, 25 |
 
 These 76 were played by drummers on electronic kits, over real music.
 
 | | Kick | Snare | Closed hi-hat | Open hi-hat | Crash | Ride | Any tom |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| As loud as the drums | 90, 5 | 80, 1 | 97, 14 | 51, 10 | 71, 16 | 72, 4 | 73, 8 |
-| The version before | 85, 2 | 81, 3 | 94, 9 | 52, 9 | 68, 14 | 67, 5 | 79, 13 |
-| Hard: louder music, often with singing or a shaker | 83, 7 | 75, 2 | 91, 14 | 46, 16 | 60, 14 | 61, 3 | 50, 14 |
-| The version before | 77, 4 | 76, 3 | 86, 9 | 46, 12 | 60, 15 | 60, 4 | 61, 25 |
+| As loud as the drums | 98, 14 | 97, 6 | 98, 23 | 55, 14 | 77, 23 | 84, 11 | 70, 23 |
+| The version before | 99, 15 | 97, 7 | 99, 24 | 61, 14 | 81, 20 | 86, 9 | 80, 29 |
+| Hard: louder music, often with singing or a shaker | 94, 22 | 96, 10 | 95, 26 | 48, 19 | 74, 21 | 74, 9 | 56, 27 |
+| The version before | 96, 21 | 96, 11 | 96, 25 | 56, 21 | 70, 17 | 77, 7 | 65, 45 |
 
-In made-up bands with a piano and guitar but no drums at all, it still writes about 70 hits a minute. The version before wrote about 145.
+Hi-hats on top of a snare are the hardest thing to hear, because a snare's own wires fill the same high notes, and so does the hiss a splitter leaves behind. In 48 made-up songs with that hiss added, 13 in 100 snares with no cymbal were given one before, and now 8 are. With a kick, 85 in 100 hats and cymbals were found before, and now 90 are.
 
-So it isn't a transcription to trust note for note. Quiet snares and kicks are what it misses most. A mid tom is often put down as a high tom, or the other way round. About half the open hi-hats are written as closed or missed. The tempo was right in about eight songs out of ten, and bar 1 in about half. The sliders and the bar line buttons are there for the rest.
+In fills and other runs of sixteenths, 79 in 100 are written as sixteenths all the way through in the acoustic songs, and 65 to 69 in 100 in the harder ones.
+
+In made-up bands with a piano and guitar but no drums at all, it still writes about 30 hits a minute. The version before wrote about 70.
+
+So it isn't a transcription to trust note for note. Quiet snares and kicks are what it misses most. A mid tom is often put down as a high tom, or the other way round. When a song seems to have only one tom above the floor tom, it's written as the high tom. About half the open hi-hats are written as closed or missed. The tempo was right in about eight songs out of ten, and bar 1 in about half. The sliders and the bar line buttons are there for the rest.
 
 The labels in the dataset are up to 120 ms off in some recordings. The shift was measured from the sound and corrected, before training and before scoring.
 
@@ -183,6 +189,8 @@ js/drill.js       the same for sticking patterns and songs (tested)
 js/hearsong.js    a recording to a drum chart, slowing down (tested)
 js/drumsplit.js   splits the drums out of a song (tested)
 js/listener.js    the networks that hear each drum (tested)
+js/secondlook.js  compares a song's hits with each other (tested)
+js/judge.js       weighs each hit against what's around it, with judgenet.js, its numbers (tested)
 js/splitter.js, splitworker.js, hearworker.js   the same work, off the page
 js/drumnet.js     the pictures of sound, and an older network for when the splitter can't be downloaded
 js/drumears.js    the older network's numbers
